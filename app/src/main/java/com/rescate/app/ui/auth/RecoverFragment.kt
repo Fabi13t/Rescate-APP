@@ -1,5 +1,5 @@
 package com.rescate.app.ui.auth
-
+// Recuperar contraseña: correo -> código de 6 dígitos -> nueva contraseña
 import android.graphics.drawable.Animatable
 import android.os.Bundle
 import android.os.CountDownTimer
@@ -18,7 +18,7 @@ import com.rescate.app.util.pop
 import com.rescate.app.util.shake
 import com.rescate.app.util.snack
 
- 
+// diseño: res/layout/fragment_recover.xml
 class RecoverFragment : Fragment(R.layout.fragment_recover) {
 
     private var _binding: FragmentRecoverBinding? = null
@@ -27,7 +27,7 @@ class RecoverFragment : Fragment(R.layout.fragment_recover) {
     private var resendTimer: CountDownTimer? = null
 
     private val step get() = binding.flipper.displayedChild
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentRecoverBinding.bind(view)
@@ -59,7 +59,7 @@ class RecoverFragment : Fragment(R.layout.fragment_recover) {
             }
         }
     }
-
+    // Paso 1 correo, paso 2 código, paso 3 nueva contraseña
     private fun next() {
         hideKeyboard()
         when (step) {
@@ -85,7 +85,7 @@ class RecoverFragment : Fragment(R.layout.fragment_recover) {
             else -> findNavController().navigateUp()
         }
     }
-
+    // Pasa al siguiente paso con animación
     private fun advance() {
         vm.recover.value = null
         binding.flipper.setInAnimation(requireContext(), R.anim.slide_in_right)
@@ -108,7 +108,7 @@ class RecoverFragment : Fragment(R.layout.fragment_recover) {
             }
         }
     }
-
+    // Vuelve al paso anterior o al login
     private fun goBack() {
         if (step in 1..2) {
             binding.flipper.setInAnimation(requireContext(), R.anim.slide_in_left)
@@ -117,14 +117,14 @@ class RecoverFragment : Fragment(R.layout.fragment_recover) {
             binding.btnAction.text = if (step == 0) "Enviar código" else "Verificar código"
         } else findNavController().navigateUp()
     }
-
+    // Contador de 30 s para reenviar el código
     private fun startResendTimer() {
         resendTimer?.cancel()
         resendTimer = object : CountDownTimer(30_000, 1_000) {
-            override fun onTick(ms: Long) {
+            override fun onTick(ms: Long) {  // Cada segundo actualiza el contador
                 _binding?.tvResend?.text = "Reenviar código en ${ms / 1000} s"
             }
-            override fun onFinish() {
+            override fun onFinish() {  // Cuando el contador llega a 0
                 resendTimer = null
                 _binding?.tvResend?.apply {
                     text = "Reenviar código"
@@ -136,7 +136,7 @@ class RecoverFragment : Fragment(R.layout.fragment_recover) {
 
     private var savedLabel: CharSequence? = null
 
-     
+    // Muestra la carga y bloquea los botones
     private fun setLoading(loading: Boolean) {
         binding.progress.isVisible = loading
         binding.btnAction.isClickable = !loading
@@ -148,7 +148,7 @@ class RecoverFragment : Fragment(R.layout.fragment_recover) {
             savedLabel = null
         }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         resendTimer?.cancel()
         _binding = null

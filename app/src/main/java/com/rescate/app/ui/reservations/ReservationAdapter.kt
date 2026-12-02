@@ -1,5 +1,5 @@
 package com.rescate.app.ui.reservations
-
+// Tarjeta de cada reserva (estado con color)
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -13,7 +13,7 @@ import com.rescate.app.data.model.ReservationStatus
 import com.rescate.app.databinding.ItemReservationBinding
 import com.rescate.app.util.soles
 
- 
+// Adaptador de la lista (RecyclerView)
 class ReservationAdapter(
     private val merchantMode: Boolean = false,
     private val onOpen: (Reservation) -> Unit,
@@ -21,12 +21,12 @@ class ReservationAdapter(
     private val onRate: (Reservation) -> Unit = {},
     private val onComplain: (Reservation) -> Unit = {}
 ) : ListAdapter<Reservation, ReservationAdapter.VH>(Diff) {
-
+    // Guarda las vistas de una fila
     inner class VH(val b: ItemReservationBinding) : RecyclerView.ViewHolder(b.root)
-
+    // Crea la tarjeta de cada fila
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         VH(ItemReservationBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
+    // Llena la tarjeta con los datos de la fila
     override fun onBindViewHolder(holder: VH, position: Int) {
         val r = getItem(position)
         val ctx = holder.itemView.context
@@ -61,7 +61,7 @@ class ReservationAdapter(
             root.setOnClickListener { onOpen(r) }
         }
     }
-
+    // Color e ícono según el estado de la reserva
     private fun style(s: ReservationStatus): Triple<Int, Int, Int> = when (s) {
         ReservationStatus.CONFIRMADA -> Triple(R.drawable.bg_badge_green, R.color.green_800, R.drawable.ic_event_note)
         ReservationStatus.RECOGIDA -> Triple(R.drawable.bg_badge_gray, R.color.green_600, R.drawable.ic_check)
@@ -69,9 +69,9 @@ class ReservationAdapter(
         ReservationStatus.CANCELADA, ReservationStatus.RECHAZADA -> Triple(R.drawable.bg_badge_red, R.color.red, R.drawable.ic_close)
         ReservationStatus.NO_RECOGIDA -> Triple(R.drawable.bg_badge_amber, R.color.amber, R.drawable.ic_warning)
     }
-
+    // Compara listas para animar solo lo que cambió
     private object Diff : DiffUtil.ItemCallback<Reservation>() {
-        override fun areItemsTheSame(a: Reservation, b: Reservation) = a.id == b.id
-        override fun areContentsTheSame(a: Reservation, b: Reservation) = a == b
+        override fun areItemsTheSame(a: Reservation, b: Reservation) = a.id == b.id  // Mismo elemento si tienen el mismo id
+        override fun areContentsTheSame(a: Reservation, b: Reservation) = a == b  // Mismo contenido si los datos son iguales
     }
 }

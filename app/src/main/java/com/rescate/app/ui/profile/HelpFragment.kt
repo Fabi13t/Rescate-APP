@@ -1,5 +1,5 @@
 package com.rescate.app.ui.profile
-
+// Ayuda y preguntas frecuentes
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -13,7 +13,7 @@ import com.rescate.app.databinding.FragmentHelpBinding
 import com.rescate.app.databinding.ItemFaqBinding
 import com.rescate.app.util.fadeInUp
 
- 
+// diseño: res/layout/fragment_help.xml
 class HelpFragment : Fragment(R.layout.fragment_help) {
 
     private var _binding: FragmentHelpBinding? = null
@@ -26,7 +26,7 @@ class HelpFragment : Fragment(R.layout.fragment_help) {
         "¿Qué pasa si no recojo mi pack?" to "Quedará como «No recogido». Si no puedes ir, cancela la reserva antes para que otro vecino lo aproveche.",
         "¿Puedo donar alimentos?" to "Sí. Desde Perfil › Donar alimentos puedes publicar comida con caducidad máxima de 7 días para comedores y familias."
     )
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentHelpBinding.bind(view)
@@ -54,7 +54,7 @@ class HelpFragment : Fragment(R.layout.fragment_help) {
             runCatching { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:016400000"))) }
         }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

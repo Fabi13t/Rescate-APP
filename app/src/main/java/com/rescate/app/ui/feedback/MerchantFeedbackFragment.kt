@@ -1,5 +1,5 @@
 package com.rescate.app.ui.feedback
-
+// Comercio: ver y responder calificaciones
 import android.os.Bundle
 import android.text.InputType
 import android.view.LayoutInflater
@@ -24,7 +24,7 @@ import com.rescate.app.util.starsText
 import kotlinx.coroutines.launch
 import java.util.Locale
 
- 
+// diseño: res/layout/fragment_merchant_feedback.xml
 class MerchantFeedbackFragment : Fragment(R.layout.fragment_merchant_feedback) {
 
     private var _binding: FragmentMerchantFeedbackBinding? = null
@@ -32,7 +32,7 @@ class MerchantFeedbackFragment : Fragment(R.layout.fragment_merchant_feedback) {
     private lateinit var repo: FeedbackRepository
     private var ratings: List<Rating> = emptyList()
     private var complaints: List<Complaint> = emptyList()
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentMerchantFeedbackBinding.bind(view)
@@ -44,7 +44,7 @@ class MerchantFeedbackFragment : Fragment(R.layout.fragment_merchant_feedback) {
     }
 
     private val complaintsTab get() = binding.chips.checkedChipId == R.id.chipComplaints
-
+    // Carga los datos y muestra carga / lista / error
     private fun load() {
         viewLifecycleOwner.lifecycleScope.launch {
             val r = runCatching { repo.merchantRatings() }
@@ -58,7 +58,7 @@ class MerchantFeedbackFragment : Fragment(R.layout.fragment_merchant_feedback) {
         }
     }
 
-     
+    // Muestra el resumen arriba de la lista
     private fun renderSummary() {
         val avg = if (ratings.isEmpty()) 0.0 else ratings.map { it.stars }.average()
         binding.tvAverage.countUp(avg, { String.format(Locale.US, "%.1f", it) }, 900)
@@ -73,7 +73,7 @@ class MerchantFeedbackFragment : Fragment(R.layout.fragment_merchant_feedback) {
         val open = complaints.count { it.isOpen }
         binding.chipComplaints.text = if (open > 0) "Reclamos ($open por responder)" else "Reclamos"
     }
-
+    // Muestra calificaciones o reclamos según la pestaña
     private fun render() {
         binding.summaryCard.fadeVisible(!complaintsTab)
         if (complaintsTab) {
@@ -92,7 +92,7 @@ class MerchantFeedbackFragment : Fragment(R.layout.fragment_merchant_feedback) {
         binding.empty.btnEmptyAction.isVisible = false
         binding.recycler.scheduleLayoutAnimation()
     }
-
+    // Diálogo con campo de texto
     private fun input(hint: String, initial: String? = null): DialogInputBinding =
         DialogInputBinding.inflate(LayoutInflater.from(requireContext())).apply {
             til.hint = hint
@@ -100,7 +100,7 @@ class MerchantFeedbackFragment : Fragment(R.layout.fragment_merchant_feedback) {
             et.minLines = 3
             et.setText(initial)
         }
-
+    // Responder una calificación
     private fun reply(r: Rating) {
         val field = input("Tu respuesta pública", r.merchantReply)
         MaterialAlertDialogBuilder(requireContext())
@@ -117,7 +117,7 @@ class MerchantFeedbackFragment : Fragment(R.layout.fragment_merchant_feedback) {
             }
             .show()
     }
-
+    // Ver y responder un reclamo
     private fun showComplaint(c: Complaint) {
         val details = buildString {
             appendLine("Cliente: ${c.customerName}")
@@ -147,7 +147,7 @@ class MerchantFeedbackFragment : Fragment(R.layout.fragment_merchant_feedback) {
         }
         builder.show()
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

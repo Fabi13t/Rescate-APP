@@ -1,5 +1,5 @@
 package com.rescate.app.ui.profile
-
+// Ajustes: activar o desactivar los 5 canales de notificación
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -15,13 +15,13 @@ import com.rescate.app.util.NotificationHelper
 import com.rescate.app.util.pop
 import com.rescate.app.util.snack
 
- 
+// diseño: res/layout/fragment_settings.xml
 class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
     private val switches = mutableMapOf<String, MaterialSwitch>()
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentSettingsBinding.bind(view)
@@ -55,7 +55,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             snack("Preferencias de avisos guardadas")
         }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         switches.clear()
         _binding = null

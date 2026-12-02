@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Medidas reutilizables -->
 <resources>
     <dimen name="screen_padding">20dp</dimen>
     <dimen name="radius_s">12dp</dimen>

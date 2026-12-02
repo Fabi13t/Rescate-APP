@@ -1,5 +1,5 @@
 package com.rescate.app.ui.reservations
-
+// Mis reservas: ver comprobante, calificar o reclamar
 import android.app.Application
 import android.os.Bundle
 import android.view.View
@@ -21,14 +21,14 @@ import com.rescate.app.util.UiState
 import com.rescate.app.util.launchState
 import com.rescate.app.util.snack
 import kotlinx.coroutines.launch
-
+// ViewModel de Mis reservas
 class ReservationsViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = ReservationRepository(app)
     val list = MutableLiveData<UiState<List<Reservation>>?>()
     val message = MutableLiveData<String?>()
-
+    // Carga mis reservas
     fun load() = launchState(list) { repo.myReservations() }
-
+    // Cancela y recarga la lista
     fun cancel(r: Reservation) = viewModelScope.launch {
         runCatching { repo.cancel(r) }
             .onSuccess { message.value = "Reserva cancelada. El pack se liberó." }
@@ -36,14 +36,14 @@ class ReservationsViewModel(app: Application) : AndroidViewModel(app) {
         load()
     }
 }
-
+// diseño: res/layout/fragment_reservations.xml
 class ReservationsFragment : Fragment(R.layout.fragment_reservations) {
 
     private var _binding: FragmentReservationsBinding? = null
     private val binding get() = _binding!!
     private val vm: ReservationsViewModel by viewModels()
     private lateinit var adapter: ReservationAdapter
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentReservationsBinding.bind(view)
@@ -75,7 +75,7 @@ class ReservationsFragment : Fragment(R.layout.fragment_reservations) {
         }
         vm.load()
     }
-
+    // Lista según la pestaña (activas / historial)
     private fun render(animate: Boolean) {
         val all = (vm.list.value as? UiState.Success)?.data ?: return
         val filtered = when (binding.chips.checkedChipId) {
@@ -91,7 +91,7 @@ class ReservationsFragment : Fragment(R.layout.fragment_reservations) {
         binding.empty.tvEmptyTitle.text = if (binding.chips.checkedChipId == R.id.chipActive) "Sin reservas activas" else "Aún no tienes reservas"
         binding.empty.tvEmptyBody.text = "Reserva un pack sorpresa y rescata comida cerca de ti."
     }
-
+    // Pide confirmación antes de cancelar
     private fun confirmCancel(r: Reservation) {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("¿Cancelar reserva?")
@@ -100,7 +100,7 @@ class ReservationsFragment : Fragment(R.layout.fragment_reservations) {
             .setPositiveButton("Cancelar reserva") { _, _ -> vm.cancel(r) }
             .show()
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

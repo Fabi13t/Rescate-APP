@@ -4,12 +4,12 @@ const { HttpError, wrap } = require('../errors');
 const { requireAuth, requireMerchant } = require('../auth');
 const { toComplaint } = require('../mappers');
 const { notify } = require('../notify');
-
+// Libro de reclamaciones: registrar y responder
 const router = express.Router();
 router.use(requireAuth);
 
 const PLAZO_DIAS_HABILES = Number(process.env.RECLAMO_PLAZO_DIAS || 15);
-
+// Suma días hábiles (sin sábado ni domingo)
 function addBusinessDays(n) {
   const d = new Date();
   let added = 0;
@@ -27,7 +27,7 @@ const COMPLAINT_SELECT = `
     JOIN perfiles_comercio pc ON pc.id = rc.perfil_id
     JOIN usuarios u ON u.id = rc.usuario_id
     LEFT JOIN reservas r ON r.id = rc.reserva_id`;
-
+// POST /api/v1/complaints: registrar reclamo o queja
 router.post('/complaints', wrap(async (req, res) => {
   const b = req.body;
   const type = b.type === 'QUEJA' ? 'QUEJA' : 'RECLAMO';
@@ -73,12 +73,12 @@ router.post('/complaints', wrap(async (req, res) => {
   const out = await query(`${COMPLAINT_SELECT} WHERE rc.id = $1`, [id]);
   res.status(201).json(toComplaint(out.rows[0]));
 }));
-
+// GET /api/v1/complaints/me: mis reclamos
 router.get('/complaints/me', wrap(async (req, res) => {
   const { rows } = await query(`${COMPLAINT_SELECT} WHERE rc.usuario_id = $1 ORDER BY rc.creado_en DESC`, [req.user.id]);
   res.json(rows.map(toComplaint));
 }));
-
+// GET /api/v1/merchant/complaints: reclamos recibidos
 router.get('/merchant/complaints', requireMerchant, wrap(async (req, res) => {
   const { rows } = await query(
     `${COMPLAINT_SELECT} WHERE rc.perfil_id = $1
@@ -87,7 +87,7 @@ router.get('/merchant/complaints', requireMerchant, wrap(async (req, res) => {
   );
   res.json(rows.map(toComplaint));
 }));
-
+// PATCH /api/v1/merchant/complaints/:id/respond: responder reclamo
 router.patch('/merchant/complaints/:id/respond', requireMerchant, wrap(async (req, res) => {
   const response = String(req.body.response || '').trim();
   if (response.length < 10) throw new HttpError(422, 'Escribe una respuesta (mínimo 10 caracteres).');

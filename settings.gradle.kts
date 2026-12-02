@@ -1,3 +1,4 @@
+// Repositorios de Gradle y módulo :app
 pluginManagement {
     repositories {
         google {

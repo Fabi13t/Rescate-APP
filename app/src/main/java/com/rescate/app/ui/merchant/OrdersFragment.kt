@@ -1,5 +1,5 @@
 package com.rescate.app.ui.merchant
-
+// Pedidos: escanear QR o escribir el código para entregar
 import android.os.Bundle
 import android.text.InputType
 import android.view.LayoutInflater
@@ -24,7 +24,7 @@ import com.rescate.app.util.snack
 import com.rescate.app.util.soles
 import kotlinx.coroutines.launch
 
- 
+// diseño: res/layout/fragment_orders.xml
 class OrdersFragment : Fragment(R.layout.fragment_orders) {
 
     private var _binding: FragmentOrdersBinding? = null
@@ -39,7 +39,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         val code = content.split("|").getOrNull(1) ?: content
         markPickedUp(code)
     }
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentOrdersBinding.bind(view)
@@ -51,7 +51,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         binding.swipe.setColorSchemeResources(R.color.green_800)
         binding.swipe.setOnRefreshListener { load() }
         binding.recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {  // Encoge o agranda el botón flotante al hacer scroll
                 if (dy > 6) binding.fabScan.shrink() else if (dy < -6) binding.fabScan.extend()
             }
         })
@@ -59,7 +59,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         childFragmentManager.setFragmentResultListener(PaymentReviewSheet.REQUEST, viewLifecycleOwner) { _, _ -> load() }
         load()
     }
-
+    // Carga los datos y muestra carga / lista / error
     private fun load() {
         binding.swipe.isRefreshing = true
         viewLifecycleOwner.lifecycleScope.launch {
@@ -68,7 +68,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             if (_binding != null) render()
         }
     }
-
+    // Lista de pedidos según la pestaña
     private fun render() {
         val list = when (binding.chips.checkedChipId) {
             R.id.chipPending -> all.filter { it.status == ReservationStatus.PAGO_EN_REVISION }
@@ -83,7 +83,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         binding.empty.tvEmptyBody.text = "Cuando un vecino reserve tus packs, aparecerá en esta lista."
         binding.empty.btnEmptyAction.isVisible = false
     }
-
+    // Detalle del pedido
     private fun showDetail(r: Reservation) {
         if (r.status == ReservationStatus.PAGO_EN_REVISION) {
             DemoData.payments.firstOrNull { it.reservationCode == r.code }?.let {
@@ -106,7 +106,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         }
         builder.show()
     }
-
+    // Entregar: escanear QR o escribir el código
     private fun chooseScanMode() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Validar recojo")
@@ -123,7 +123,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             }
             .show()
     }
-
+    // Diálogo para escribir el código RSC-...
     private fun askCode() {
         val input = DialogInputBinding.inflate(LayoutInflater.from(requireContext()))
         input.til.hint = "Código (ej. RSC-DEMO-0899)"
@@ -135,7 +135,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             .setPositiveButton("Validar") { _, _ -> markPickedUp(input.et.text.toString().trim().uppercase()) }
             .show()
     }
-
+    // Marca el pedido como RECOGIDA
     private fun markPickedUp(code: String) {
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching { repo.markPickedUp(code) }
@@ -143,7 +143,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                 .onFailure { snack(it.toUserMessage(), long = true) }
         }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

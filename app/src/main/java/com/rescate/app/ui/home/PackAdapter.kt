@@ -1,5 +1,5 @@
 package com.rescate.app.ui.home
-
+// Tarjeta de cada pack en la lista
 import android.graphics.Paint
 import android.view.View
 import android.view.LayoutInflater
@@ -18,21 +18,21 @@ import com.rescate.app.util.AppImages
 import com.rescate.app.util.distanceLabel
 import com.rescate.app.util.pop
 import com.rescate.app.util.soles
-
+// Adaptador de la lista (RecyclerView)
 class PackAdapter(
     private val onClick: (Pack) -> Unit,
     private val onFavorite: (Pack) -> Boolean
 ) : ListAdapter<Pack, PackAdapter.VH>(Diff) {
 
     var favorites: Set<Long> = emptySet()
-
+    // Guarda las vistas de una fila
     inner class VH(val b: ItemPackBinding) : RecyclerView.ViewHolder(b.root)
-
+    // Crea la tarjeta de cada fila
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         VH(ItemPackBinding.inflate(LayoutInflater.from(parent.context), parent, false).also {
             (it.ivPhoto.parent as View).clipToOutline = true  
         })
-
+    // Llena la tarjeta con los datos de la fila
     override fun onBindViewHolder(holder: VH, position: Int) {
         val p = getItem(position)
         val ctx = holder.itemView.context
@@ -76,22 +76,22 @@ class PackAdapter(
             root.setOnClickListener { onClick(p) }
         }
     }
-
+    // Pinta el corazón de favorito
     private fun bindFavorite(b: ItemPackBinding, fav: Boolean) {
         b.btnFavorite.setImageResource(if (fav) R.drawable.ic_favorite else R.drawable.ic_favorite_border)
         b.btnFavorite.imageTintList = ContextCompat.getColorStateList(b.root.context, if (fav) R.color.red else R.color.ink_soft)
     }
 
     companion object {
-        fun iconFor(c: Category) = when (c) {
+        fun iconFor(c: Category) = when (c) {  // Ícono según la categoría
             Category.PANADERIA -> R.drawable.ic_shopping_bag
             Category.ABARROTES -> R.drawable.ic_store
             Category.PREPARADOS -> R.drawable.ic_gift
         }
     }
-
+    // Compara listas para animar solo lo que cambió
     private object Diff : DiffUtil.ItemCallback<Pack>() {
-        override fun areItemsTheSame(a: Pack, b: Pack) = a.id == b.id
-        override fun areContentsTheSame(a: Pack, b: Pack) = a == b
+        override fun areItemsTheSame(a: Pack, b: Pack) = a.id == b.id  // Mismo elemento si tienen el mismo id
+        override fun areContentsTheSame(a: Pack, b: Pack) = a == b  // Mismo contenido si los datos son iguales
     }
 }

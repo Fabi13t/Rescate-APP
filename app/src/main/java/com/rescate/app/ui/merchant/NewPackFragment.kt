@@ -1,5 +1,5 @@
 package com.rescate.app.ui.merchant
-
+// Publicar pack: foto, cantidad, precio y hora límite
 import android.graphics.Bitmap
 import android.graphics.drawable.Animatable
 import android.net.Uri
@@ -31,7 +31,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 
- 
+// diseño: res/layout/fragment_new_pack.xml
 class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
 
     private var _binding: FragmentNewPackBinding? = null
@@ -52,7 +52,7 @@ class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
     private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp ->
         if (bmp != null) saveBitmap(bmp)
     }
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentNewPackBinding.bind(view)
@@ -70,7 +70,7 @@ class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
         binding.tvTime.text = pickup
         updateUi()
     }
-
+    // Elegir foto: cámara o galería
     private fun choosePhotoSource() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Foto del pack")
@@ -80,7 +80,7 @@ class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
             }
             .show()
     }
-
+    // Muestra la foto elegida
     private fun setPhoto(uri: Uri) {
         photoUri = uri
         val b = _binding ?: return
@@ -88,7 +88,7 @@ class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
         b.ivPhoto.isVisible = true
         b.ivPhoto.load(uri) { crossfade(400) }
     }
-
+    // Guarda la foto de la cámara en un archivo
     private fun saveBitmap(bmp: Bitmap) {
         viewLifecycleOwner.lifecycleScope.launch {
             val uri = withContext(Dispatchers.IO) {
@@ -99,13 +99,13 @@ class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
             setPhoto(uri)
         }
     }
-
+    // Suma o resta cantidad
     private fun changeQty(delta: Int) {
         quantity = (quantity + delta).coerceIn(1, 50)
         binding.tvQty.text = quantity.toString()
         binding.tvQty.pop()
     }
-
+    // Elegir la hora límite de recojo
     private fun pickTime() {
         val (h, m) = pickup.split(":").map { it.toInt() }
         val picker = MaterialTimePicker.Builder()
@@ -120,9 +120,9 @@ class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
         }
         picker.show(childFragmentManager, "time")
     }
-
+    // Convierte el texto a precio
     private fun price(text: CharSequence?) = text?.toString()?.replace(",", ".")?.toDoubleOrNull()
-
+    // Calcula el % de descuento
     private fun updateDiscount() {
         val normal = price(binding.etNormal.text)
         val rescue = price(binding.etRescue.text)
@@ -130,7 +130,7 @@ class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
             "Descuento: ${(100 - rescue / normal * 100).toInt()} % · el cliente ahorra ${(normal - rescue).soles()}"
         else "Descuento: —"
     }
-
+    // Valida datos y pasa a la vista previa
     private fun next() {
         hideKeyboard()
         when (step) {
@@ -146,7 +146,7 @@ class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
             else -> resetForm()
         }
     }
-
+    // Publica el pack
     private fun publish() {
         val normal = price(binding.etNormal.text)
         val rescue = price(binding.etRescue.text)
@@ -190,7 +190,7 @@ class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
             }
         }
     }
-
+    // Cambia al paso indicado
     private fun go(index: Int) {
         val forward = index > step
         binding.flipper.setInAnimation(requireContext(), if (forward) R.anim.slide_in_right else R.anim.slide_in_left)
@@ -198,9 +198,9 @@ class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
         binding.flipper.displayedChild = index
         updateUi()
     }
-
+    // Vuelve al paso anterior
     private fun back() { if (step == 1) go(0) }
-
+    // Muestra el paso actual del formulario
     private fun updateUi() {
         binding.tvStep.text = when (step) {
             0 -> "Paso 1 de 2 · Producto"
@@ -215,7 +215,7 @@ class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
             else -> "Publicar otro pack"
         }
     }
-
+    // Limpia el formulario
     private fun resetForm() {
         photoUri = null
         binding.ivPhoto.isVisible = false
@@ -228,14 +228,14 @@ class NewPackFragment : Fragment(R.layout.fragment_new_pack) {
         binding.tvQty.text = "3"
         go(0)
     }
-
+    // Muestra la carga y bloquea los botones
     private fun setLoading(loading: Boolean) {
         val b = _binding ?: return
         b.progress.isVisible = loading
         b.btnNext.isClickable = !loading
         b.btnNext.text = if (loading) "" else "Publicar pack"
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

@@ -1,5 +1,5 @@
 package com.rescate.app.ui.main
-
+// Actividad principal del vecino: barra inferior de navegación
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
@@ -12,7 +12,7 @@ import com.rescate.app.R
 import com.rescate.app.databinding.ActivityMainBinding
 import com.rescate.app.util.LocationHelper
 
- 
+// Actividad
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
@@ -24,7 +24,7 @@ class MainActivity : AppCompatActivity() {
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         LocationHelper.current(this) { }
     }
-
+    // Al abrir: arma la pantalla y la navegación
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -41,13 +41,13 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) askPermissions()
     }
-
+    // Pide permisos de ubicación y notificaciones
     private fun askPermissions() {
         val list = mutableListOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
         if (Build.VERSION.SDK_INT >= 33) list += Manifest.permission.POST_NOTIFICATIONS
         permissions.launch(list.toTypedArray())
     }
-
+    // Muestra u oculta la barra inferior
     private fun showBottomNav(show: Boolean) {
         val nav = binding.bottomNav
         if (show && nav.visibility == View.VISIBLE && nav.translationY == 0f) return

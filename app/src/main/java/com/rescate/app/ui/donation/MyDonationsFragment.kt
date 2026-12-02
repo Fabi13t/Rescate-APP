@@ -1,5 +1,5 @@
 package com.rescate.app.ui.donation
-
+// Mis donaciones
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -18,13 +18,13 @@ import com.rescate.app.databinding.FragmentListScreenBinding
 import com.rescate.app.databinding.ItemDonationBinding
 import kotlinx.coroutines.launch
 
- 
+// diseño: res/layout/fragment_list_screen.xml
 class MyDonationsFragment : Fragment(R.layout.fragment_list_screen) {
 
     private var _binding: FragmentListScreenBinding? = null
     private val binding get() = _binding!!
     private lateinit var repo: DonationRepository
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentListScreenBinding.bind(view)
@@ -39,13 +39,13 @@ class MyDonationsFragment : Fragment(R.layout.fragment_list_screen) {
         binding.empty.tvEmptyBody.text = "Tus donaciones aparecerán aquí."
         binding.empty.btnEmptyAction.isVisible = false
         binding.recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {  // Encoge o agranda el botón flotante al hacer scroll
                 if (dy > 6) binding.fab.shrink() else if (dy < -6) binding.fab.extend()
             }
         })
         load()
     }
-
+    // Carga los datos y muestra carga / lista / error
     private fun load() {
         binding.progress.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
@@ -57,7 +57,7 @@ class MyDonationsFragment : Fragment(R.layout.fragment_list_screen) {
             b.empty.root.isVisible = list.isEmpty()
         }
     }
-
+    // Opciones de una donación (retirar)
     private fun manage(d: Donation) {
         if (d.status != "Publicada") return
         MaterialAlertDialogBuilder(requireContext())
@@ -69,15 +69,15 @@ class MyDonationsFragment : Fragment(R.layout.fragment_list_screen) {
             }
             .show()
     }
-
+    // Adaptador de la lista de donaciones
     private inner class Adapter(val items: List<Donation>) : RecyclerView.Adapter<Adapter.VH>() {
-        inner class VH(val b: ItemDonationBinding) : RecyclerView.ViewHolder(b.root)
-
+        inner class VH(val b: ItemDonationBinding) : RecyclerView.ViewHolder(b.root)  // Guarda las vistas de una fila
+        // Crea la tarjeta de cada fila
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
             VH(ItemDonationBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
+        // Cantidad de filas de la lista
         override fun getItemCount() = items.size
-
+        // Llena la tarjeta con los datos de la fila
         override fun onBindViewHolder(holder: VH, position: Int) {
             val d = items[position]
             val ctx = holder.itemView.context
@@ -94,7 +94,7 @@ class MyDonationsFragment : Fragment(R.layout.fragment_list_screen) {
             holder.itemView.setOnClickListener { manage(d) }
         }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

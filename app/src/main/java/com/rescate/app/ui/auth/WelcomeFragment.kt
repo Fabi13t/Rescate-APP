@@ -1,5 +1,5 @@
 package com.rescate.app.ui.auth
-
+// Pantalla de bienvenida
 import android.animation.ObjectAnimator
 import android.os.Bundle
 import android.view.View
@@ -12,13 +12,13 @@ import com.rescate.app.R
 import com.rescate.app.data.local.SessionManager
 import com.rescate.app.databinding.FragmentWelcomeBinding
 import com.rescate.app.util.fadeInUp
-
+// diseño: res/layout/fragment_welcome.xml
 class WelcomeFragment : Fragment(R.layout.fragment_welcome) {
 
     private var _binding: FragmentWelcomeBinding? = null
     private val binding get() = _binding!!
     private val loops = mutableListOf<ObjectAnimator>()
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentWelcomeBinding.bind(view)
@@ -48,7 +48,7 @@ class WelcomeFragment : Fragment(R.layout.fragment_welcome) {
         }
     }
 
-     
+    // Animación de flotar de las imágenes
     private fun float(view: View, distance: Float, duration: Long) {
         ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, view.translationY, view.translationY + distance * resources.displayMetrics.density).apply {
             this.duration = duration
@@ -58,7 +58,7 @@ class WelcomeFragment : Fragment(R.layout.fragment_welcome) {
             start()
         }.also { loops.add(it) }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         loops.forEach { it.cancel() }
         loops.clear()

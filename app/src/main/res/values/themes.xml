@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tema Material 3 de la app -->
 <resources>
 
     <style name="Base.Theme.Rescate" parent="Theme.Material3.Light.NoActionBar">

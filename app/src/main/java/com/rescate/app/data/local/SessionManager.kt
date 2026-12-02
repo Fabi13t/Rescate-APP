@@ -1,5 +1,5 @@
 package com.rescate.app.data.local
-
+// Sesión: guarda el token JWT y el usuario en SharedPreferences (modo privado)
 import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.Gson
@@ -27,12 +27,12 @@ class SessionManager private constructor(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_ONBOARDING, value).apply()
 
     val isLoggedIn: Boolean get() = token != null && user != null
-
+    // ¿Está activo este canal de notificación?
     fun isChannelEnabled(channelId: String): Boolean = prefs.getBoolean("notif_$channelId", true)
-
+    // Activa o desactiva un canal
     fun setChannelEnabled(channelId: String, enabled: Boolean) =
         prefs.edit().putBoolean("notif_$channelId", enabled).apply()
-
+    // Borra token y usuario
     fun logout() {
         prefs.edit().remove(KEY_TOKEN).remove(KEY_USER).apply()
     }
@@ -44,7 +44,7 @@ class SessionManager private constructor(context: Context) {
 
         @Volatile
         private var instance: SessionManager? = null
-
+        // Una sola instancia para toda la app
         fun get(context: Context): SessionManager =
             instance ?: synchronized(this) {
                 instance ?: SessionManager(context.applicationContext).also { instance = it }

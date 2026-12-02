@@ -1,5 +1,5 @@
 package com.rescate.app.ui.reserve
-
+// P6 FLUJO DE RESERVA: retención de 3 min, temporizador y pago Yape
 import android.app.Application
 import android.os.CountDownTimer
 import androidx.lifecycle.AndroidViewModel
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 
 
 
-
+// ViewModel: guarda el estado con LiveData
 class ReservationFlowViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = ReservationRepository(app)
@@ -33,7 +33,7 @@ class ReservationFlowViewModel(app: Application) : AndroidViewModel(app) {
     var reservation: Reservation? = null
         private set
     private var timer: CountDownTimer? = null
-
+    // Recibe el pack elegido
     fun start(pack: Pack) {
         if (this.pack?.id != pack.id || reservation != null) {
             cancelTimer()
@@ -46,7 +46,7 @@ class ReservationFlowViewModel(app: Application) : AndroidViewModel(app) {
         }
         this.pack = pack
     }
-
+    // Suma o resta cantidad (máx. el stock)
     fun changeQuantity(delta: Int) {
         val p = pack ?: return
         val next = ((quantity.value ?: 1) + delta).coerceIn(1, p.stock.coerceAtLeast(1))
@@ -55,7 +55,7 @@ class ReservationFlowViewModel(app: Application) : AndroidViewModel(app) {
 
     val total: Double get() = (pack?.rescuePrice ?: 0.0) * (quantity.value ?: 1)
 
-     
+    // Reservar: retiene el stock en la API y arranca el cronómetro
     fun holdStock() {
         val p = pack ?: return
         launchState(hold) {
@@ -65,34 +65,34 @@ class ReservationFlowViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
-
+    // Cronómetro de 3 minutos (HOLD_SECONDS = 180)
     private fun startTimer() {
         cancelTimer()
         expired.postValue(false)
         timer = object : CountDownTimer(HOLD_SECONDS * 1000L, 1000L) {
-            override fun onTick(ms: Long) {
+            override fun onTick(ms: Long) {  // Publica los segundos que faltan
                 secondsLeft.value = ((ms + 999) / 1000).toInt()
             }
-
+            // Tiempo agotado
             override fun onFinish() {
                 secondsLeft.value = 0
                 onExpired()
             }
         }.start()
     }
-
+    // Se acabó el tiempo: libera el pack y avisa con una notificación
     private fun onExpired() {
         val r = reservation ?: return
         if (r.status != ReservationStatus.RETENIDA) return
         expired.value = true
         viewModelScope.launch {
             runCatching { repo.release(r, ReservationStatus.CANCELADA) }
-             
+            // notificación local: el pack vuelve a estar disponible
             NotificationHelper.show(getApplication(), NotificationHelper.CH_ALERTS,
                 "Un pack se liberó", "${r.pack.title} de ${r.pack.store.name} vuelve a estar disponible.")
         }
     }
-
+    // Cancelar la reserva antes de pagar
     fun cancelHold(onDone: () -> Unit = {}) {
         cancelTimer()
         val r = reservation ?: return onDone()
@@ -103,7 +103,7 @@ class ReservationFlowViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-     
+    // Registrar el número de operación de Yape
     fun reportYape(reference: String) {
         val r = reservation ?: return
         launchState(payment) {
@@ -118,18 +118,18 @@ class ReservationFlowViewModel(app: Application) : AndroidViewModel(app) {
             result
         }
     }
-
+    // Detiene el cronómetro
     private fun cancelTimer() {
         timer?.cancel()
         timer = null
     }
-
+    // Al cerrar el flujo detiene el cronómetro
     override fun onCleared() {
         cancelTimer()
         super.onCleared()
     }
 
     companion object {
-        const val HOLD_SECONDS = 180
+        const val HOLD_SECONDS = 180  // tiempo de retención en segundos
     }
 }

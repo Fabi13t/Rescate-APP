@@ -1,5 +1,5 @@
 package com.rescate.app.ui.impact
-
+// Mi impacto: kg rescatados, CO2 evitado y ahorro
 import android.app.Application
 import android.os.Bundle
 import android.view.View
@@ -18,13 +18,13 @@ import com.rescate.app.util.shareText
 import com.rescate.app.util.snack
 import com.rescate.app.util.staggerIn
 import java.util.Locale
-
+// ViewModel de Mi impacto
 class ImpactViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = ReservationRepository(app)
     val impact = MutableLiveData<UiState<Impact>?>()
     var period = "resumen"
         private set
-
+    // Carga el impacto del periodo (semana, mes, año)
     fun load(p: String = period) {
         period = p
         launchState(impact) { repo.impact(p) }
@@ -33,14 +33,14 @@ class ImpactViewModel(app: Application) : AndroidViewModel(app) {
     init { load() }
 }
 
- 
+// diseño: res/layout/fragment_impact.xml
 class ImpactFragment : Fragment(R.layout.fragment_impact) {
 
     private var _binding: FragmentImpactBinding? = null
     private val binding get() = _binding!!
     private val vm: ImpactViewModel by viewModels()
     private var current: Impact? = null
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentImpactBinding.bind(view)
@@ -77,7 +77,7 @@ class ImpactFragment : Fragment(R.layout.fragment_impact) {
 
         if (savedInstanceState == null) staggerIn(binding.heroCard, binding.statsRow, binding.chartCard, binding.tvEquivalence, binding.btnShare)
     }
-
+    // Muestra kg, CO2, ahorro y el gráfico
     private fun render(i: Impact) {
         current = i
         binding.tvPeriodLabel.text = when (vm.period) {
@@ -104,16 +104,16 @@ class ImpactFragment : Fragment(R.layout.fragment_impact) {
         val meals = (i.kg / 0.5).toInt()
         binding.tvEquivalence.text = "Equivale a $meals platos de comida que no terminaron en la basura."
     }
-
+    // Texto del periodo elegido
     private fun periodLabel() = when (vm.period) {
         "semanal" -> "esta semana"
         "mensual" -> "este mes"
         "total" -> "histórico"
         else -> "resumen"
     }
-
+    // Número con un decimal
     private fun fmt(v: Double) = String.format(Locale.US, "%.1f", v)
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

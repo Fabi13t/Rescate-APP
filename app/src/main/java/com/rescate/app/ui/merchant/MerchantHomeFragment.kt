@@ -1,5 +1,5 @@
 package com.rescate.app.ui.merchant
-
+// Inicio del comercio: resumen del día
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.isVisible
@@ -16,13 +16,13 @@ import com.rescate.app.util.countUp
 import com.rescate.app.util.fadeInUp
 import com.rescate.app.util.snack
 import kotlinx.coroutines.launch
-
+// diseño: res/layout/fragment_merchant_home.xml
 class MerchantHomeFragment : Fragment(R.layout.fragment_merchant_home) {
 
     private var _binding: FragmentMerchantHomeBinding? = null
     private val binding get() = _binding!!
     private lateinit var repo: MerchantRepository
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentMerchantHomeBinding.bind(view)
@@ -44,12 +44,12 @@ class MerchantHomeFragment : Fragment(R.layout.fragment_merchant_home) {
         }
         if (savedInstanceState == null) binding.header.fadeInUp(0, 10f, 300)
     }
-
+    // Al volver a la pantalla: recarga los datos
     override fun onResume() {
         super.onResume()
         load()
     }
-
+    // Resumen del día: packs, pedidos y pagos
     private fun load() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -77,7 +77,7 @@ class MerchantHomeFragment : Fragment(R.layout.fragment_merchant_home) {
             }
         }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
