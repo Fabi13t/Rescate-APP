@@ -1,5 +1,5 @@
 package com.rescate.app.ui.reserve
-
+// P6 Pagar con Yape: escribir el número de operación
 import android.os.Bundle
 import android.view.View
 import androidx.core.os.bundleOf
@@ -20,13 +20,13 @@ import com.rescate.app.util.shake
 import com.rescate.app.util.snack
 import com.rescate.app.util.soles
 
- 
+// diseño: res/layout/fragment_yape.xml
 class YapeFragment : Fragment(R.layout.fragment_yape) {
 
     private var _binding: FragmentYapeBinding? = null
     private val binding get() = _binding!!
     private val flow: ReservationFlowViewModel by activityViewModels()
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentYapeBinding.bind(view)
@@ -83,7 +83,7 @@ class YapeFragment : Fragment(R.layout.fragment_yape) {
             }
         }
     }
-
+    // Valida el número de operación y lo envía
     private fun register() {
         hideKeyboard()
         val op = binding.etOperation.text?.toString()?.trim().orEmpty()
@@ -94,7 +94,7 @@ class YapeFragment : Fragment(R.layout.fragment_yape) {
         }
         flow.reportYape(op)
     }
-
+    // Mensaje si el comercio rechazó el pago
     private fun showRejected() {
         binding.flipper.displayedChild = 2
         binding.bottom.isVisible = true
@@ -104,13 +104,13 @@ class YapeFragment : Fragment(R.layout.fragment_yape) {
             findNavController().popBackStack(R.id.homeFragment, false)
         }
     }
-
+    // Abre la app de Yape si está instalada
     private fun openYape() {
         val intent = requireContext().packageManager.getLaunchIntentForPackage(YAPE_PACKAGE)
         if (intent != null) startActivity(intent)
         else snack("No encontramos Yape en este teléfono. Yapea desde otro dispositivo y registra la operación.", long = true)
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

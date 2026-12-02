@@ -1,5 +1,5 @@
 package com.rescate.app.data.repository
-
+// Modo comercio: publicar pack, pedidos, pagos Yape, entregar por QR
 import android.content.Context
 import android.net.Uri
 import com.google.gson.Gson
@@ -23,19 +23,19 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
+// Repositorio: decide entre API, SQLite o demo
 class MerchantRepository(context: Context) {
 
     private val api by lazy { ApiClient.get(context) }
     private val appContext = context.applicationContext
     private val store = DemoData.merchantStore
-
+    // Packs publicados por el comercio
     suspend fun myPacks(): List<Pack> {
         if (!BuildConfig.DEMO_MODE) return api.merchantPacks()
         delay(600)
         return DemoData.packs.filter { it.store.id == store.id }
     }
-
+    // Publica un pack nuevo (con foto)
     suspend fun publish(
         title: String, description: String, normalPrice: Double, rescuePrice: Double,
         quantity: Int, pickupUntil: String, perishable: Boolean, photoUri: String?
@@ -68,7 +68,7 @@ class MerchantRepository(context: Context) {
         DemoData.packs.add(0, pack)
         return pack
     }
-
+    // Pedidos del comercio
     suspend fun orders(): List<Reservation> {
         if (!BuildConfig.DEMO_MODE) return api.merchantOrders()
         delay(600)
@@ -76,13 +76,13 @@ class MerchantRepository(context: Context) {
             .filter { it.pack.store.id == store.id && it.status != ReservationStatus.RETENIDA }
             .distinctBy { it.id }
     }
-
+    // Pagos Yape por revisar
     suspend fun payments(): List<Payment> {
         if (!BuildConfig.DEMO_MODE) return api.merchantPayments()
         delay(600)
         return DemoData.payments.toList()
     }
-
+    // Aprueba el pago: reserva CONFIRMADA
     suspend fun approve(payment: Payment): Payment {
         if (!BuildConfig.DEMO_MODE) return api.approvePayment(payment.id)
         delay(900)
@@ -91,7 +91,7 @@ class MerchantRepository(context: Context) {
         findReservation(live.reservationCode)?.status = ReservationStatus.CONFIRMADA
         return live
     }
-
+    // Rechaza el pago: devuelve el stock
     suspend fun reject(payment: Payment): Payment {
         if (!BuildConfig.DEMO_MODE) return api.rejectPayment(payment.id)
         delay(900)
@@ -104,7 +104,7 @@ class MerchantRepository(context: Context) {
         return live
     }
 
-     
+    // Marca el pedido como entregado (QR o código)
     suspend fun markPickedUp(code: String): Reservation {
         if (!BuildConfig.DEMO_MODE) return api.markPickedUp(code)
         delay(700)
@@ -113,11 +113,11 @@ class MerchantRepository(context: Context) {
         r.status = ReservationStatus.RECOGIDA
         return r
     }
-
+    // Cambia el número de Yape del comercio
     suspend fun updateYape(phone: String) {
         if (!BuildConfig.DEMO_MODE) api.updateYape(mapOf("phone" to phone))
     }
-
+    // Busca la reserva por su código
     private fun findReservation(code: String): Reservation? =
         (DemoData.reservations + DemoData.merchantOrders).firstOrNull { it.code == code }
 }

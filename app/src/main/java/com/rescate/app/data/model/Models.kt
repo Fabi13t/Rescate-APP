@@ -1,15 +1,15 @@
 package com.rescate.app.data.model
-
+// Modelos de datos: User, Pack, Store, Reservation, Payment, Donation...
 import java.io.Serializable
-
+// Modelo: Rol: VECINO o COMERCIO
 enum class Role { VECINO, COMERCIO }
-
+// Modelo: Categorías de pack
 enum class Category(val label: String) {
     PANADERIA("Panadería"),
     ABARROTES("Abarrotes"),
     PREPARADOS("Preparados")
 }
-
+// Modelo: Usuario
 data class User(
     val id: Long,
     val names: String,
@@ -26,7 +26,7 @@ data class User(
     val initials: String
         get() = (names.take(1) + lastNames.take(1)).uppercase()
 }
-
+// Modelo: Comercio
 data class Store(
     val id: Long,
     val name: String,
@@ -40,9 +40,9 @@ data class Store(
     val yapeNumber: String,
     val ratingCount: Int = 0
 ) : Serializable
-
+// Modelo: Estado del pack
 enum class PackStatus(val label: String) { EN_PROCESO("En proceso"), FINALIZADO("Finalizado") }
-
+// Modelo: Pack sorpresa
 data class Pack(
     val id: Long,
     val store: Store,
@@ -70,7 +70,7 @@ data class Pack(
             else -> "Vence en $expiresInDays días"
         }
 }
-
+// Modelo: Estados: RETENIDA, PAGO_EN_REVISION, CONFIRMADA, RECOGIDA...
 enum class ReservationStatus(val label: String) {
     RETENIDA("Retenida"),
     PAGO_EN_REVISION("Pago en revisión"),
@@ -82,7 +82,7 @@ enum class ReservationStatus(val label: String) {
 
     val isActive: Boolean get() = this == RETENIDA || this == PAGO_EN_REVISION || this == CONFIRMADA
 }
-
+// Modelo: Reserva
 data class Reservation(
     val id: Long,
     val code: String,
@@ -97,9 +97,9 @@ data class Reservation(
     val total: Double get() = pack.rescuePrice * quantity
     val kg: Double get() = pack.kgPerPack * quantity
 }
-
+// Modelo: Estado del pago Yape
 enum class PaymentStatus(val label: String) { PENDIENTE("Pendiente"), CONFIRMADO("Confirmado"), RECHAZADO("Rechazado") }
-
+// Modelo: Pago Yape
 data class Payment(
     val id: Long,
     val reservationCode: String,
@@ -110,7 +110,7 @@ data class Payment(
     var status: PaymentStatus,
     val time: String
 ) : Serializable
-
+// Modelo: Donación
 data class Donation(
     val id: Long,
     val title: String,
@@ -122,9 +122,9 @@ data class Donation(
     var status: String,
     val createdAt: String
 ) : Serializable
-
+// Modelo: Kg de un periodo (gráfico)
 data class ImpactPeriod(val label: String, val kg: Double)
-
+// Modelo: Mi impacto
 data class Impact(
     val kg: Double,
     val co2Kg: Double,
@@ -133,9 +133,9 @@ data class Impact(
     val stores: Int,
     val series: List<ImpactPeriod>
 )
-
+// Modelo: Tipo de notificación
 enum class NotificationType { PACK, ALERTA, RECORDATORIO, OFERTA, IMPACTO }
-
+// Modelo: Notificación
 data class AppNotification(
     val id: Long,
     val title: String,
@@ -144,7 +144,7 @@ data class AppNotification(
     val type: NotificationType,
     var read: Boolean = false
 )
-
+// Modelo: Filtros de búsqueda
 data class SearchFilters(
     val query: String = "",
     val category: Category? = null,
@@ -154,7 +154,7 @@ data class SearchFilters(
 ) : Serializable
 
  
- 
+// Modelo: Reclamo o queja
 data class Complaint(
     val id: Long,
     val code: String,
@@ -183,7 +183,7 @@ data class Complaint(
         }
 }
 
- 
+// Modelo: Calificación
 data class Rating(
     val id: Long,
     val reservationId: Long,

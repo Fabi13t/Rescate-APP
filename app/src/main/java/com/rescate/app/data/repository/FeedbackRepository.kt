@@ -1,5 +1,5 @@
 package com.rescate.app.data.repository
-
+// Libro de reclamaciones y calificaciones (vecino y comercio)
 import android.content.Context
 import com.rescate.app.BuildConfig
 import com.rescate.app.data.demo.DemoData
@@ -19,14 +19,14 @@ import java.util.Locale
 
 
 
-
+// Repositorio: decide entre API, SQLite o demo
 class FeedbackRepository(context: Context) {
 
     private val api by lazy { ApiClient.get(context) }
     private val shortDate = SimpleDateFormat("dd MMM", Locale("es", "PE"))
 
      
-
+    // Registra un reclamo o queja
     suspend fun createComplaint(
         reservation: Reservation?, storeId: Long?, storeName: String, type: String, goodType: String,
         amount: Double?, detail: String, request: String
@@ -45,20 +45,20 @@ class FeedbackRepository(context: Context) {
         DemoData.complaints.add(0, complaint)
         return complaint
     }
-
+    // Reclamos del vecino
     suspend fun myComplaints(): List<Complaint> {
         if (!BuildConfig.DEMO_MODE) return api.myComplaints()
         delay(500)
         return DemoData.complaints.filter { it.customerName == "Eduardo Palomino" }
     }
-
+    // Reclamos recibidos por el comercio
     suspend fun merchantComplaints(): List<Complaint> {
         if (!BuildConfig.DEMO_MODE) return api.merchantComplaints()
         delay(500)
         return DemoData.complaints.filter { it.storeName == DemoData.merchantStore.name }
             .sortedByDescending { it.isOpen }
     }
-
+    // El comercio responde un reclamo
     suspend fun respondComplaint(complaint: Complaint, response: String): Complaint {
         if (response.length < 10) throw AppException("Escribe una respuesta (mínimo 10 caracteres).")
         if (!BuildConfig.DEMO_MODE) return api.respondComplaint(complaint.id, mapOf("response" to response))
@@ -70,7 +70,7 @@ class FeedbackRepository(context: Context) {
         return live
     }
 
-     
+    // Fecha límite: 15 días hábiles
     private fun dueDate(): String {
         val cal = Calendar.getInstance()
         var added = 0
@@ -83,7 +83,7 @@ class FeedbackRepository(context: Context) {
     }
 
      
-
+    // Califica una reserva recogida
     suspend fun rate(reservation: Reservation, stars: Int, comment: String?): Rating {
         if (stars !in 1..5) throw AppException("Elige de 1 a 5 estrellas.")
         if (!BuildConfig.DEMO_MODE) return api.rate(RatingRequest(reservation.id, stars, comment))
@@ -96,19 +96,19 @@ class FeedbackRepository(context: Context) {
         DemoData.reservations.firstOrNull { it.id == reservation.id }?.myRating = stars
         return rating
     }
-
+    // Opiniones de un comercio
     suspend fun storeRatings(storeId: Long, storeName: String): List<Rating> {
         if (!BuildConfig.DEMO_MODE) return api.storeRatings(storeId)
         delay(300)
         return DemoData.ratings.filter { it.storeName == storeName }
     }
-
+    // Calificaciones recibidas por el comercio
     suspend fun merchantRatings(): List<Rating> {
         if (!BuildConfig.DEMO_MODE) return api.merchantRatings()
         delay(500)
         return DemoData.ratings.filter { it.storeName == DemoData.merchantStore.name }
     }
-
+    // El comercio responde una calificación
     suspend fun replyRating(rating: Rating, reply: String): Rating {
         if (reply.isBlank()) throw AppException("Escribe una respuesta.")
         if (!BuildConfig.DEMO_MODE) return api.replyRating(rating.id, mapOf("reply" to reply))
