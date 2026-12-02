@@ -2,7 +2,7 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const { pool } = require('../src/db');
-
+// Crea las tablas (schema.sql) y carga los datos (seed.sql). Ejecutar: npm run db:init
 (async () => {
   const dir = path.join(__dirname, '..', 'db');
   try {

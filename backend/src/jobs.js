@@ -1,6 +1,6 @@
 const { query, tx } = require('./db');
 const { notify } = require('./notify');
-
+// Tareas cada 30 s: liberar reservas no pagadas y cerrar packs vencidos
 async function releaseExpiredHolds() {
   return tx(async (db) => {
     const { rows } = await db.query(
@@ -29,7 +29,7 @@ async function releaseExpiredHolds() {
     return rows.length;
   });
 }
-
+// Cierra packs vencidos y marca NO_RECOGIDA
 async function closeExpiredPacks() {
   await query(
     `UPDATE packs SET estado = 'FINALIZADO'
@@ -42,7 +42,7 @@ async function closeExpiredPacks() {
       WHERE p.id = r.pack_id AND r.estado = 'CONFIRMADA' AND p.hora_limite_recojo < now() - interval '1 hour'`
   );
 }
-
+// Corre cada 30 segundos
 function startJobs() {
   const run = async () => {
     try {

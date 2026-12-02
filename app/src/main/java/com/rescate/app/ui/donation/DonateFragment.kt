@@ -1,5 +1,5 @@
 package com.rescate.app.ui.donation
-
+// Donar alimentos (máximo 7 días de caducidad)
 import android.app.Application
 import android.graphics.drawable.Animatable
 import android.os.Bundle
@@ -25,22 +25,22 @@ import com.rescate.app.util.launchState
 import com.rescate.app.util.pop
 import com.rescate.app.util.shake
 import com.rescate.app.util.snack
-
+// ViewModel de donar
 class DonateViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = DonationRepository(app)
     val districts = PackRepository(app).districts()
     val publish = MutableLiveData<UiState<Donation>?>()
-    fun publish(r: DonationRequest) = launchState(publish) { repo.publish(r) }
+    fun publish(r: DonationRequest) = launchState(publish) { repo.publish(r) }  // Registra la donación
 }
 
- 
+// diseño: res/layout/fragment_donate.xml
 class DonateFragment : Fragment(R.layout.fragment_donate) {
 
     private var _binding: FragmentDonateBinding? = null
     private val binding get() = _binding!!
     private val vm: DonateViewModel by viewModels()
     private val step get() = binding.flipper.displayedChild
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDonateBinding.bind(view)
@@ -75,7 +75,7 @@ class DonateFragment : Fragment(R.layout.fragment_donate) {
             }
         }
     }
-
+    // Agrega una opción de caducidad
     private fun addExpiryChip(days: Int, label: String) {
         binding.chipsExpiry.addView(Chip(requireContext()).apply {
             id = days
@@ -84,7 +84,7 @@ class DonateFragment : Fragment(R.layout.fragment_donate) {
         })
     }
 
-     
+    // Perecibles: máximo 7 días de caducidad
     private fun updateExpiryRule() {
         val nonPerishable = binding.chipsType.checkedChipId == R.id.chipNonPerishable
         val long = binding.chipsExpiry.findViewById<Chip>(30)
@@ -93,13 +93,13 @@ class DonateFragment : Fragment(R.layout.fragment_donate) {
         binding.tvExpiryHint.text = if (nonPerishable) "Los no perecibles pueden tener fecha más lejana."
         else "Los perecibles deben vencer en 7 días o menos."
     }
-
+    // Tipo de alimento elegido
     private fun typeLabel() = when (binding.chipsType.checkedChipId) {
         R.id.chipNonPerishable -> "No perecible"
         R.id.chipCooked -> "Comida preparada"
         else -> "Perecible"
     }
-
+    // Arma los datos de la donación
     private fun request() = DonationRequest(
         title = binding.etTitle.text?.toString()?.trim().orEmpty(),
         foodType = typeLabel(),
@@ -109,7 +109,7 @@ class DonateFragment : Fragment(R.layout.fragment_donate) {
         district = binding.acDistrict.text.toString(),
         notes = binding.etNotes.text?.toString()?.trim().orEmpty()
     )
-
+    // Botón Siguiente: valida el paso y avanza
     private fun next() {
         hideKeyboard()
         when (step) {
@@ -137,7 +137,7 @@ class DonateFragment : Fragment(R.layout.fragment_donate) {
             else -> findNavController().navigate(R.id.toMyDonations)
         }
     }
-
+    // Cambia al paso indicado
     private fun go(index: Int, label: String) {
         binding.flipper.setInAnimation(requireContext(), R.anim.slide_in_right)
         binding.flipper.setOutAnimation(requireContext(), R.anim.slide_out_left)
@@ -145,7 +145,7 @@ class DonateFragment : Fragment(R.layout.fragment_donate) {
         binding.btnPrimary.text = label
         binding.btnSecondary.isVisible = index == 0
     }
-
+    // Vuelve al paso anterior
     private fun back() {
         if (step in 1..2) {
             binding.flipper.setInAnimation(requireContext(), R.anim.slide_in_left)
@@ -156,7 +156,7 @@ class DonateFragment : Fragment(R.layout.fragment_donate) {
             binding.btnSecondary.isVisible = prev == 0
         } else findNavController().navigateUp()
     }
-
+    // Muestra la pantalla de éxito
     private fun showPublished() {
         go(3, "Ver mis donaciones")
         binding.btnSecondary.isVisible = true
@@ -167,7 +167,7 @@ class DonateFragment : Fragment(R.layout.fragment_donate) {
         binding.success.successHalo.pop()
         (binding.success.ivSuccess.drawable as? Animatable)?.start()
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

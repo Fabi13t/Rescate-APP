@@ -1,5 +1,5 @@
 package com.rescate.app.ui.feedback
-
+// Libro de reclamaciones: formulario de reclamo o queja
 import android.graphics.drawable.Animatable
 import android.os.Bundle
 import android.view.View
@@ -25,7 +25,7 @@ import com.rescate.app.util.snack
 import com.rescate.app.util.soles
 import kotlinx.coroutines.launch
 
- 
+// diseño: res/layout/fragment_complaint_form.xml
 class ComplaintFormFragment : Fragment(R.layout.fragment_complaint_form) {
 
     private var _binding: FragmentComplaintFormBinding? = null
@@ -33,7 +33,7 @@ class ComplaintFormFragment : Fragment(R.layout.fragment_complaint_form) {
     private var reservations: List<Reservation> = emptyList()
     private var selected: Reservation? = null
     private var sent = false
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentComplaintFormBinding.bind(view)
@@ -58,9 +58,9 @@ class ComplaintFormFragment : Fragment(R.layout.fragment_complaint_form) {
         binding.cbDeclare.setOnCheckedChangeListener { _, checked -> binding.btnSend.isEnabled = checked || sent }
         binding.btnSend.setOnClickListener { if (sent) openList() else send() }
     }
-
+    // Texto de cada reserva en el selector
     private fun label(r: Reservation) = "${r.code} · ${r.pack.title} · ${r.pack.store.name}"
-
+    // Reservas que se pueden reclamar
     private fun loadReservations() {
         viewLifecycleOwner.lifecycleScope.launch {
             reservations = runCatching { ReservationRepository(requireContext()).myReservations() }.getOrDefault(emptyList())
@@ -74,7 +74,7 @@ class ComplaintFormFragment : Fragment(R.layout.fragment_complaint_form) {
             if (reservations.isEmpty()) b.tilReservation.helperText = "Aún no tienes reservas para reclamar."
         }
     }
-
+    // Valida y registra el reclamo
     private fun send() {
         hideKeyboard()
         val detail = binding.etDetail.text?.toString()?.trim().orEmpty()
@@ -121,21 +121,21 @@ class ComplaintFormFragment : Fragment(R.layout.fragment_complaint_form) {
             }
         }
     }
-
+    // Abre la lista de mis reclamos
     private fun openList() {
         val options = NavOptions.Builder().setPopUpTo(R.id.complaintFormFragment, true)
             .setEnterAnim(R.anim.slide_in_right).setExitAnim(R.anim.slide_out_left)
             .setPopEnterAnim(R.anim.slide_in_left).setPopExitAnim(R.anim.slide_out_right).build()
         findNavController().navigate(R.id.complaintsFragment, null, options)
     }
-
+    // Muestra la carga y bloquea los botones
     private fun setLoading(loading: Boolean) {
         val b = _binding ?: return
         b.progress.isVisible = loading
         b.btnSend.isClickable = !loading
         b.btnSend.text = if (loading) "" else if (b.toggleType.checkedButtonId == R.id.btnQueja) "Enviar queja" else "Enviar reclamo"
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

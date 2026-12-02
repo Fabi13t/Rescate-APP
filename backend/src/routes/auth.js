@@ -5,31 +5,31 @@ const { query, tx } = require('../db');
 const { HttpError, wrap } = require('../errors');
 const { createSession, requireAuth } = require('../auth');
 const { USER_SELECT, toUser } = require('../mappers');
-
+// P5 LOGIN en la API: rutas /auth (login, registro, recuperar)
 const router = express.Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const DEFAULT_LAT = -11.9905;
 const DEFAULT_LON = -77.068;
-
+// Busca el usuario por id
 async function loadUser(id) {
   const { rows } = await query(`${USER_SELECT} WHERE u.id = $1`, [id]);
   return toUser(rows[0]);
 }
-
+// POST /auth/login: busca el correo, compara con bcrypt y crea la sesión
 router.post('/login', wrap(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   if (!email || !password) throw new HttpError(422, 'Ingresa tu correo y contraseña.');
   const { rows } = await query('SELECT id, rol, hash_contrasena, activo FROM usuarios WHERE correo = $1', [email]);
   const u = rows[0];
-  if (!u || !u.activo || !u.hash_contrasena || !(await bcrypt.compare(password, u.hash_contrasena))) {
+  if (!u || !u.activo || !u.hash_contrasena || !(await bcrypt.compare(password, u.hash_contrasena))) {  // bcrypt compara la contraseña con el hash guardado
     throw new HttpError(401, 'Correo o contraseña incorrectos.');
   }
-  const token = await createSession(u, req.headers['user-agent']);
+  const token = await createSession(u, req.headers['user-agent']);  // genera el token JWT (src/auth.js)
   res.json({ token, user: await loadUser(u.id) });
 }));
-
+// POST /auth/register: crea el usuario con la contraseña cifrada
 router.post('/register', wrap(async (req, res) => {
   const b = req.body;
   const email = String(b.email || '').trim().toLowerCase();
@@ -44,7 +44,7 @@ router.post('/register', wrap(async (req, res) => {
   const userId = await tx(async (db) => {
     const dist = await db.query('SELECT id FROM distritos WHERE nombre = $1', [b.district]);
     const distritoId = dist.rows[0] ? dist.rows[0].id : null;
-    const hash = await bcrypt.hash(String(b.password), 10);
+    const hash = await bcrypt.hash(String(b.password), 10);  // bcrypt con 10 rondas
     const { rows } = await db.query(
       `INSERT INTO usuarios (rol, nombres, apellidos, correo, telefono, hash_contrasena, distrito_id, zona_busqueda_id, acepta_terminos)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $7, TRUE) RETURNING id`,
@@ -81,7 +81,7 @@ router.post('/register', wrap(async (req, res) => {
   const token = await createSession({ id: userId, rol: role }, req.headers['user-agent']);
   res.status(201).json({ token, user: await loadUser(userId) });
 }));
-
+// POST /auth/recover: código de 6 dígitos que vence en 15 min
 router.post('/recover', wrap(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const { rows } = await query('SELECT id FROM usuarios WHERE correo = $1', [email]);
@@ -98,7 +98,7 @@ router.post('/recover', wrap(async (req, res) => {
 
   res.json({ message: 'Si el correo está registrado, te enviamos un código.' });
 }));
-
+// POST /auth/reset: nueva contraseña y cierra las sesiones abiertas
 router.post('/reset', wrap(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const { code, password } = req.body;
@@ -120,9 +120,9 @@ router.post('/reset', wrap(async (req, res) => {
   });
   res.json({ message: 'Contraseña actualizada.' });
 }));
-
+// Datos del usuario con sesión
 router.get('/me', requireAuth, wrap(async (req, res) => res.json(await loadUser(req.user.id))));
-
+// PUT /api/v1/auth/me: editar perfil
 router.put('/me', requireAuth, wrap(async (req, res) => {
   const b = req.body;
   const email = String(b.email || '').trim().toLowerCase();
@@ -135,12 +135,12 @@ router.put('/me', requireAuth, wrap(async (req, res) => {
   );
   res.json(await loadUser(req.user.id));
 }));
-
+// POST /api/v1/auth/fcm: guarda el token de notificaciones push
 router.post('/fcm', requireAuth, wrap(async (req, res) => {
   await query('UPDATE sesiones SET token_fcm = $1 WHERE token_hash = $2', [req.body.token || null, req.tokenHash]);
   res.json({ message: 'ok' });
 }));
-
+// POST /api/v1/auth/logout: cierra la sesión
 router.post('/logout', requireAuth, wrap(async (req, res) => {
   await query('UPDATE sesiones SET cerrada_en = now() WHERE token_hash = $1', [req.tokenHash]);
   res.json({ message: 'Sesión cerrada.' });

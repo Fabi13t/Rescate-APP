@@ -1,7 +1,7 @@
 const TZ = 'America/Lima';
-const num = (v) => (v === null || v === undefined ? 0 : Number(v));
+const num = (v) => (v === null || v === undefined ? 0 : Number(v));  // Convierte a número (null -> 0)
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-
+// Convierte filas de la BD al JSON que espera la app
 function limaParts(date) {
   const d = new Date(date);
   const parts = Object.fromEntries(
@@ -11,7 +11,7 @@ function limaParts(date) {
   );
   return { y: +parts.year, m: +parts.month, d: +parts.day, hh: parts.hour === '24' ? '00' : parts.hour, mm: parts.minute };
 }
-
+// Texto como "hace 5 min"
 function relativeLabel(date) {
   if (!date) return '';
   const p = limaParts(date);
@@ -22,27 +22,27 @@ function relativeLabel(date) {
   if (p.y === yesterday.y && p.m === yesterday.m && p.d === yesterday.d) return `Ayer · ${hm}`;
   return `${p.d} ${MESES[p.m - 1]} · ${hm}`;
 }
-
+// Fecha corta dd/mm
 function shortDate(date) {
   if (!date) return '';
   const p = limaParts(date);
   return `${p.d} ${MESES[p.m - 1]}`;
 }
-
+// Hora HH:mm
 function hourLabel(date) {
   if (!date) return '';
   const p = limaParts(date);
   return `${p.hh}:${p.mm}`;
 }
-
+// Celular con espacios: 987 654 321
 const formatPhone = (n) => (n ? String(n).replace(/\D/g, '').replace(/(\d{3})(?=\d)/g, '$1 ').trim() : '');
-
+// URL completa de la foto
 function photoUrl(path) {
   if (!path) return null;
   if (/^https?:\/\//.test(path)) return path;
   return `${process.env.PUBLIC_URL || ''}${path}`;
 }
-
+// Distancia entre dos puntos (fórmula de Haversine)
 function distanceMeters(lat1, lon1, lat2, lon2) {
   const R = 6371000;
   const rad = (x) => (x * Math.PI) / 180;
@@ -72,7 +72,7 @@ const PACK_JOINS = `
   JOIN perfiles_comercio pc ON pc.id = l.perfil_id
   JOIN distritos d          ON d.id = l.distrito_id
   JOIN categorias c         ON c.id = p.categoria_id`;
-
+// Fila de BD -> JSON de comercio
 function toStore(r) {
   return {
     id: Number(r.l_id),
@@ -88,7 +88,7 @@ function toStore(r) {
     yapeNumber: formatPhone(r.pc_yape)
   };
 }
-
+// Fila de BD -> JSON de pack
 function toPack(r, myLat, myLon) {
   const hasLoc = Number.isFinite(myLat) && Number.isFinite(myLon);
   return {
@@ -123,7 +123,7 @@ const RESERVATION_SELECT = `
     JOIN usuarios u ON u.id = r.usuario_id
     JOIN packs p ON p.id = r.pack_id
     ${PACK_JOINS}`;
-
+// Fila de BD -> JSON de reserva
 function toReservation(r) {
   return {
     id: Number(r.r_id),
@@ -144,7 +144,7 @@ const USER_SELECT = `
     FROM usuarios u
     LEFT JOIN distritos d ON d.id = u.distrito_id
     LEFT JOIN perfiles_comercio pc ON pc.usuario_id = u.id`;
-
+// Fila de BD -> JSON de usuario
 function toUser(r) {
   return {
     id: Number(r.id),
@@ -159,7 +159,7 @@ function toUser(r) {
     verified: r.rol !== 'COMERCIO' || r.estado_verificacion === 'VERIFICADO'
   };
 }
-
+// Fila de BD -> JSON de pago
 function toPayment(r) {
   return {
     id: Number(r.id),
@@ -174,7 +174,7 @@ function toPayment(r) {
 }
 
 const DONATION_STATUS = { PUBLICADA: 'Publicada', ENTREGADA: 'Entregada', RETIRADA: 'Retirada' };
-
+// Fila de BD -> JSON de donación
 function toDonation(r) {
   const [title, ...rest] = String(r.observaciones || 'Donación').split(' · ');
   return {
@@ -189,7 +189,7 @@ function toDonation(r) {
     createdAt: shortDate(r.creada_en)
   };
 }
-
+// Fila de BD -> JSON de reclamo
 function toComplaint(r) {
   return {
     id: Number(r.id),
@@ -209,7 +209,7 @@ function toComplaint(r) {
     dueDate: shortDate(r.fecha_limite_respuesta)
   };
 }
-
+// Fila de BD -> JSON de calificación
 function toRating(r) {
   return {
     id: Number(r.id),

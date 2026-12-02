@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Botones de la barra inferior del comercio -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/mHomeFragment" android:icon="@drawable/ic_home" android:title="Inicio" />
     <item android:id="@+id/mOrdersFragment" android:icon="@drawable/ic_cart" android:title="Pedidos" />

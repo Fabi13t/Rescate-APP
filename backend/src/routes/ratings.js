@@ -4,7 +4,7 @@ const { HttpError, wrap } = require('../errors');
 const { requireAuth, requireMerchant } = require('../auth');
 const { toRating } = require('../mappers');
 const { notify } = require('../notify');
-
+// Calificaciones: 1 a 5 estrellas, solo reservas RECOGIDA
 const router = express.Router();
 router.use(requireAuth);
 
@@ -14,7 +14,7 @@ const RATING_SELECT = `
     JOIN usuarios u ON u.id = ca.usuario_id
     JOIN locales_comercio l ON l.id = ca.local_id
     JOIN perfiles_comercio pc ON pc.id = l.perfil_id`;
-
+// POST /api/v1/ratings: calificar (solo reservas RECOGIDA)
 router.post('/ratings', wrap(async (req, res) => {
   const stars = Number(req.body.stars);
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new HttpError(422, 'La puntuación debe ser de 1 a 5 estrellas.');
@@ -46,12 +46,12 @@ router.post('/ratings', wrap(async (req, res) => {
   const out = await query(`${RATING_SELECT} WHERE ca.id = $1`, [id]);
   res.status(201).json(toRating(out.rows[0]));
 }));
-
+// GET /api/v1/merchant/ratings: calificaciones recibidas
 router.get('/merchant/ratings', requireMerchant, wrap(async (req, res) => {
   const { rows } = await query(`${RATING_SELECT} WHERE l.perfil_id = $1 ORDER BY ca.creada_en DESC`, [req.perfilId]);
   res.json(rows.map(toRating));
 }));
-
+// PATCH /api/v1/merchant/ratings/:id/reply: responder calificación
 router.patch('/merchant/ratings/:id/reply', requireMerchant, wrap(async (req, res) => {
   const reply = String(req.body.reply || '').trim().slice(0, 300);
   if (!reply) throw new HttpError(422, 'Escribe una respuesta.');

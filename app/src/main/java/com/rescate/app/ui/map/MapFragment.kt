@@ -1,5 +1,5 @@
 package com.rescate.app.ui.map
-
+// Mapa de comercios (OpenStreetMap con osmdroid)
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -28,7 +28,7 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.overlay.Marker
 
- 
+// diseño: res/layout/fragment_map.xml
 class MapFragment : Fragment(R.layout.fragment_map) {
 
     private var _binding: FragmentMapBinding? = null
@@ -37,7 +37,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private val markers = mutableMapOf<Long, Marker>()
     private var selected: Store? = null
     private var meMarker: Marker? = null
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentMapBinding.bind(view)
@@ -68,7 +68,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         binding.tvCount.text = "${repo.stores().size} comercios con packs"
         locate(animate = false)
     }
-
+    // Pone un marcador por comercio
     private fun addStoreMarkers(stores: List<Store>) {
         stores.forEach { store ->
             val marker = Marker(binding.map).apply {
@@ -83,7 +83,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         }
         binding.map.invalidate()
     }
-
+    // Al tocar un comercio sube su tarjeta
     private fun select(store: Store) {
         val b = _binding ?: return
          
@@ -110,7 +110,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         b.storeCard.animate().translationY(0f).alpha(1f).setDuration(320).start()
         b.fabLocate.animate().translationY(-(b.storeCard.height.takeIf { it > 0 } ?: 400).toFloat() - 16f).setDuration(320).start()
     }
-
+    // Packs del comercio elegido
     private fun showStorePacks(store: Store) {
         val dialog = BottomSheetDialog(requireContext())
         val sheet = SheetStorePacksBinding.inflate(LayoutInflater.from(requireContext()))
@@ -129,7 +129,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         dialog.setContentView(sheet.root)
         dialog.show()
     }
-
+    // Centra el mapa en mi ubicación
     private fun locate(animate: Boolean) {
         LocationHelper.current(requireContext()) { loc ->
             val b = _binding ?: return@current
@@ -151,17 +151,17 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             b.map.invalidate()
         }
     }
-
+    // Al volver a la pantalla: recarga los datos
     override fun onResume() {
         super.onResume()
         binding.map.onResume()
     }
-
+    // Al salir de la pantalla: pausa el mapa
     override fun onPause() {
         binding.map.onPause()
         super.onPause()
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         binding.map.onDetach()
         markers.clear()

@@ -1,5 +1,5 @@
 package com.rescate.app.ui.merchant
-
+// Perfil del comercio y número de Yape
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -20,12 +20,12 @@ import com.rescate.app.util.AppImages
 import com.rescate.app.util.AppImages.showPhoto
 import com.rescate.app.util.snack
 import com.rescate.app.util.staggerIn
-
+// diseño: res/layout/fragment_merchant_profile.xml
 class MerchantProfileFragment : Fragment(R.layout.fragment_merchant_profile) {
 
     private var _binding: FragmentMerchantProfileBinding? = null
     private val binding get() = _binding!!
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentMerchantProfileBinding.bind(view)
@@ -65,7 +65,7 @@ class MerchantProfileFragment : Fragment(R.layout.fragment_merchant_profile) {
         if (savedInstanceState == null) staggerIn(binding.headerCard, binding.menuCard, binding.btnLogout)
     }
 
-     
+    // Promedio de estrellas y reclamos abiertos
     private fun loadFeedbackSummary() {
         viewLifecycleOwner.lifecycleScope.launch {
             val repo = FeedbackRepository(requireContext())
@@ -78,11 +78,11 @@ class MerchantProfileFragment : Fragment(R.layout.fragment_merchant_profile) {
             b.rowComplaints.text = if (open > 0) "Reclamos recibidos · $open por responder" else "Reclamos recibidos"
         }
     }
-
+    // Diálogo informativo
     private fun info(title: String, msg: String) {
         MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(msg).setPositiveButton("OK", null).show()
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

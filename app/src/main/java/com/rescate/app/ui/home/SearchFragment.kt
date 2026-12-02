@@ -1,5 +1,5 @@
 package com.rescate.app.ui.home
-
+// Búsqueda de packs o comercios
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -21,7 +21,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
- 
+// diseño: res/layout/fragment_search.xml
 class SearchFragment : Fragment(R.layout.fragment_search) {
 
     private var _binding: FragmentSearchBinding? = null
@@ -31,7 +31,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     private var debounce: Job? = null
 
     private val favoritesMode get() = arguments?.getBoolean("favorites") == true
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentSearchBinding.bind(view)
@@ -76,7 +76,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             }
         }
     }
-
+    // Búsqueda mientras escribe
     private fun setupSearch() {
         listOf("pan", "verduras", "postres", "frutas", "abarrotes").forEach { word ->
             binding.chipsSuggest.addView(Chip(requireContext()).apply {
@@ -116,7 +116,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         }
         renderSummary(vm.filters)
     }
-
+    // Resumen de filtros activos
     private fun renderSummary(f: SearchFilters) {
         val parts = mutableListOf<String>()
         f.category?.let { parts += it.label }
@@ -125,7 +125,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         if (f.onlyWithStock) parts += "Solo con stock"
         binding.tvFiltersSummary.text = parts.joinToString(" · ")
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

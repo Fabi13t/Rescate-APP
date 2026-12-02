@@ -1,5 +1,5 @@
 package com.rescate.app.ui.home
-
+// Filtros del feed: distancia, categoría y precio
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,17 +13,17 @@ import com.rescate.app.data.model.Category
 import com.rescate.app.data.model.SearchFilters
 import com.rescate.app.databinding.SheetFiltersBinding
 
- 
+// Hoja inferior (BottomSheet)
 class FilterBottomSheet : BottomSheetDialogFragment() {
 
     private var _binding: SheetFiltersBinding? = null
     private val binding get() = _binding!!
-
+    // Infla el diseño de la hoja inferior
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = SheetFiltersBinding.inflate(inflater, container, false)
         return binding.root
     }
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val current = arguments?.let { BundleCompat.getSerializable(it, KEY, SearchFilters::class.java) } ?: SearchFilters()
@@ -49,7 +49,7 @@ class FilterBottomSheet : BottomSheetDialogFragment() {
             dismiss()
         }
     }
-
+    // Marca los filtros actuales
     private fun render(f: SearchFilters) {
         binding.chipsCategory.check(
             when (f.category) {
@@ -65,7 +65,7 @@ class FilterBottomSheet : BottomSheetDialogFragment() {
         binding.tvPrice.text = "S/ ${f.maxPrice.toInt()}"
         binding.swStock.isChecked = f.onlyWithStock
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
@@ -74,6 +74,6 @@ class FilterBottomSheet : BottomSheetDialogFragment() {
     companion object {
         const val REQUEST = "filters_request"
         const val KEY = "filters"
-        fun newInstance(f: SearchFilters) = FilterBottomSheet().apply { arguments = bundleOf(KEY to f) }
+        fun newInstance(f: SearchFilters) = FilterBottomSheet().apply { arguments = bundleOf(KEY to f) }  // Crea la hoja con los datos que recibe
     }
 }

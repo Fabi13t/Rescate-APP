@@ -1,5 +1,5 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
-
+-- P2 BASE DE DATOS: 23 tablas en PostgreSQL
 DROP TABLE IF EXISTS calificaciones, reclamos, items_reporte_impacto, reportes_impacto,
   solicitudes_donacion, donaciones, tipos_alimento, pagos, reservas, alertas_stock, favoritos,
   packs, locales_comercio, categorias, medios_pago_comercio, perfiles_comercio, tickets_soporte,
@@ -271,7 +271,7 @@ CREATE TABLE reclamos (
   fecha_limite_respuesta DATE NOT NULL,
   creado_en              TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
+-- Calificaciones de 1 a 5 estrellas
 CREATE TABLE calificaciones (
   id                 BIGSERIAL PRIMARY KEY,
   reserva_id         BIGINT NOT NULL UNIQUE REFERENCES reservas(id) ON DELETE CASCADE,
@@ -294,7 +294,7 @@ BEGIN
   RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
-
+-- Trigger: recalcula el promedio de estrellas del comercio
 CREATE TRIGGER trg_calificacion_promedio
 AFTER INSERT OR UPDATE OR DELETE ON calificaciones
 FOR EACH ROW EXECUTE FUNCTION fn_actualizar_calificacion_local();

@@ -1,3 +1,11 @@
+-- Datos de prueba: usuarios, comercios y packs (contraseñas guardadas como hash)
+ 
+ 
+ 
+ 
+ 
+
+ 
 CREATE OR REPLACE FUNCTION hoy_lima(h TIME) RETURNS TIMESTAMPTZ AS $$
   SELECT (((now() AT TIME ZONE 'America/Lima')::date + h) AT TIME ZONE 'America/Lima');
 $$ LANGUAGE sql STABLE;
@@ -13,15 +21,16 @@ INSERT INTO categorias (nombre, alias, icono) VALUES
 
 INSERT INTO tipos_alimento (nombre) VALUES ('Perecible'), ('No perecible'), ('Comida preparada');
 
+ 
 INSERT INTO usuarios (rol, nombres, apellidos, correo, telefono, hash_contrasena, distrito_id, zona_busqueda_id, acepta_terminos) VALUES
- ('VECINO',   'Eduardo', 'Palomino', 'vecino@rescate.pe',   '912345678', crypt('123456', gen_salt('bf', 10)), 1, 1, TRUE),
- ('COMERCIO', 'Pedro',   'Quispe',   'comercio@rescate.pe', '987654321', crypt('123456', gen_salt('bf', 10)), 1, 1, TRUE),
- ('COMERCIO', 'Rosa',    'Huamán',   'frugal@rescate.pe',   '986321457', crypt('123456', gen_salt('bf', 10)), 1, 1, TRUE),
- ('COMERCIO', 'Lucía',   'Torres',   'aroma@rescate.pe',    '985111222', crypt('123456', gen_salt('bf', 10)), 1, 1, TRUE),
- ('COMERCIO', 'Jorge',   'Ramos',    'esquina@rescate.pe',  '984222333', crypt('123456', gen_salt('bf', 10)), 2, 2, TRUE),
- ('COMERCIO', 'Carmen',  'Flores',   'elsol@rescate.pe',    '983444555', crypt('123456', gen_salt('bf', 10)), 3, 3, TRUE),
- ('VECINO',   'Julio',   'Mendoza',  'julio@rescate.pe',    '911111111', crypt('123456', gen_salt('bf', 10)), 1, 1, TRUE),
- ('VECINO',   'Diana',   'Gómez',    'diana@rescate.pe',    '922222222', crypt('123456', gen_salt('bf', 10)), 1, 1, TRUE);
+ ('VECINO',   'Eduardo', 'Palomino', 'vecino@rescate.pe',   '912345678', '$2a$10$AISjQQNB446pCL5fdGRfjeDXR8DadJvTWaKo4Tfugy7fsKJagenrm', 1, 1, TRUE),
+ ('COMERCIO', 'Pedro',   'Quispe',   'comercio@rescate.pe', '987654321', '$2a$10$AISjQQNB446pCL5fdGRfjeDXR8DadJvTWaKo4Tfugy7fsKJagenrm', 1, 1, TRUE),
+ ('COMERCIO', 'Rosa',    'Huamán',   'frugal@rescate.pe',   '986321457', '$2a$10$AISjQQNB446pCL5fdGRfjeDXR8DadJvTWaKo4Tfugy7fsKJagenrm', 1, 1, TRUE),
+ ('COMERCIO', 'Lucía',   'Torres',   'aroma@rescate.pe',    '985111222', '$2a$10$AISjQQNB446pCL5fdGRfjeDXR8DadJvTWaKo4Tfugy7fsKJagenrm', 1, 1, TRUE),
+ ('COMERCIO', 'Jorge',   'Ramos',    'esquina@rescate.pe',  '984222333', '$2a$10$AISjQQNB446pCL5fdGRfjeDXR8DadJvTWaKo4Tfugy7fsKJagenrm', 2, 2, TRUE),
+ ('COMERCIO', 'Carmen',  'Flores',   'elsol@rescate.pe',    '983444555', '$2a$10$AISjQQNB446pCL5fdGRfjeDXR8DadJvTWaKo4Tfugy7fsKJagenrm', 3, 3, TRUE),
+ ('VECINO',   'Julio',   'Mendoza',  'julio@rescate.pe',    '911111111', '$2a$10$AISjQQNB446pCL5fdGRfjeDXR8DadJvTWaKo4Tfugy7fsKJagenrm', 1, 1, TRUE),
+ ('VECINO',   'Diana',   'Gómez',    'diana@rescate.pe',    '922222222', '$2a$10$AISjQQNB446pCL5fdGRfjeDXR8DadJvTWaKo4Tfugy7fsKJagenrm', 1, 1, TRUE);
 
 INSERT INTO preferencias_notificacion (usuario_id) SELECT id FROM usuarios;
 
@@ -46,6 +55,7 @@ INSERT INTO locales_comercio (perfil_id, direccion, distrito_id, latitud, longit
  (4, 'Calle Los Pinos 145',      2, -12.00030000, -77.07420000, '07:00', '21:00'),
  (5, 'Av. Naranjal 1201',        3, -11.98110000, -77.05900000, '07:00', '22:00');
 
+ 
 INSERT INTO packs (local_id, categoria_id, titulo, descripcion, url_foto, precio_original, precio_rescate, stock_inicial, stock_disponible,
                    peso_aprox_kg, es_perecible, fecha_vencimiento, hora_limite_recojo, estado) VALUES
  (1, 1, 'Pack sorpresa',          'Selección de panes y bollería del día, próximos a vencer y en perfectas condiciones.', NULL, 15, 6.0, 6, 4, 1.2, TRUE,  CURRENT_DATE,     hoy_lima('20:30'), 'EN_PROCESO'),
@@ -57,6 +67,7 @@ INSERT INTO packs (local_id, categoria_id, titulo, descripcion, url_foto, precio
  (5, 2, 'Abarrotes no perecibles','Arroz, menestras y fideos con empaque dañado pero producto intacto.',                  NULL, 25, 10.0, 8, 6, 2.0, FALSE, CURRENT_DATE + 5, hoy_lima('21:00'), 'EN_PROCESO'),
  (1, 1, 'Pack panes',             'Pan francés, ciabatta e integral del día.',                                            NULL, 10, 4.0, 2, 0, 1.0, TRUE,  CURRENT_DATE - 7, hoy_lima('20:30') - interval '7 days', 'FINALIZADO');
 
+ 
 INSERT INTO reservas (codigo, usuario_id, pack_id, cantidad, precio_unitario, total, peso_kg, estado, reservada_en, expira_en, recogida_en) VALUES
  ('RSC-000101', 1, 1, 1,  6.0,  6.0, 1.2, 'CONFIRMADA',      now() - interval '30 min', now() - interval '27 min', NULL),
  ('RSC-000102', 1, 4, 1,  6.5,  6.5, 3.0, 'CONFIRMADA',      now() - interval '2 hour', now() - interval '117 min', NULL),
@@ -79,11 +90,13 @@ INSERT INTO pagos (reserva_id, monto, referencia, estado, reportado_en, revisado
  (8,  6.0, '20000003', 'CONFIRMADO', now() - interval '1 day',  now() - interval '1 day'),
  (9,  7.0, '10009001', 'CONFIRMADO', now() - interval '3 day',  now() - interval '3 day');
 
+ 
 INSERT INTO calificaciones (reserva_id, usuario_id, local_id, puntuacion, comentario, respuesta_comercio, creada_en) VALUES
  (3, 1, 5, 4, 'Buen pack, los productos estaban completos.', NULL, now() - interval '10 day'),
  (4, 1, 1, 5, 'El pan llegó fresquito, ¡excelente!', '¡Gracias Eduardo, te esperamos pronto!', now() - interval '17 day'),
  (8, 8, 1, 4, 'Muy buena atención, rápido el recojo.', NULL, now() - interval '1 day');
 
+ 
 INSERT INTO reclamos (codigo, usuario_id, perfil_id, reserva_id, tipo, bien_contratado, monto_reclamado, detalle, pedido, estado, fecha_limite_respuesta, creado_en) VALUES
  ('REC-2026-000001', 1, 3, 9, 'RECLAMO', 'PRODUCTO', 7.0,
   'Una de las porciones de torta del pack estaba aplastada.', 'Solicito la reposición de la porción o la devolución parcial.',
@@ -100,4 +113,5 @@ INSERT INTO notificaciones (usuario_id, tipo, titulo, mensaje, leida, entidad_ti
  (2, 'PAGO',         'Nuevo pago por validar',  'Julio Mendoza reportó un Yape de S/ 6.00', FALSE, 'RESERVA', 6),
  (4, 'RECLAMO',      'Nuevo reclamo recibido',  'Tienes un reclamo REC-2026-000001 por responder', FALSE, 'RECLAMO', 1);
 
+ 
 SELECT setval('seq_codigo_reclamo', 1);

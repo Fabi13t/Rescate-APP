@@ -1,5 +1,5 @@
 package com.rescate.app.ui.home
-
+// Inicio: feed de packs cercanos
 import android.os.Bundle
 import android.view.View
 import androidx.core.os.bundleOf
@@ -16,14 +16,14 @@ import com.rescate.app.util.LocationHelper
 import com.rescate.app.util.UiState
 import com.rescate.app.util.fadeInUp
 import com.rescate.app.util.snack
-
+// diseño: res/layout/fragment_home.xml
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
     private val vm: HomeViewModel by viewModels()
     private lateinit var adapter: PackAdapter
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentHomeBinding.bind(view)
@@ -99,17 +99,17 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             binding.cardImpact.fadeInUp(120)
         }
     }
-
+    // Al volver a la pantalla: recarga los datos
     override fun onResume() {
         super.onResume()
          
         if (vm.packs.value is UiState.Success) vm.load()
     }
-
+    // Pide la ubicación y recarga el feed
     private fun refreshLocationAndLoad() {
         LocationHelper.current(requireContext()) { vm.load() }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

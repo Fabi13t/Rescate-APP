@@ -1,5 +1,5 @@
 package com.rescate.app.ui.merchant
-
+// Actividad principal del comercio
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
@@ -10,13 +10,13 @@ import androidx.navigation.ui.setupWithNavController
 import com.rescate.app.R
 import com.rescate.app.databinding.ActivityMerchantBinding
 
- 
+// Actividad
 class MerchantActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMerchantBinding
 
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
-
+    // Al abrir: arma la pantalla y la navegación
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMerchantBinding.inflate(layoutInflater)
@@ -38,7 +38,7 @@ class MerchantActivity : AppCompatActivity() {
         }
     }
 
-     
+    // Cambia de pestaña en la barra del comercio
     fun goTo(tabId: Int) {
         binding.bottomNav.selectedItemId = tabId
     }

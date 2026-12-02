@@ -15,9 +15,9 @@ android {
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-         
+        // URL de la API: 10.0.2.2 es el localhost de la PC visto desde el emulador
         buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3000/api/v1/\"")
-         
+        // true = funciona con datos de ejemplo, sin backend
         buildConfigField("boolean", "DEMO_MODE", "true")
     }
 
@@ -41,7 +41,7 @@ android {
 }
 
 dependencies {
-     
+    // Interfaz: Material, RecyclerView, ViewPager2, Splash
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
@@ -53,24 +53,24 @@ dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.fragment.ktx)
 
-     
+    // Navegación entre pantallas
     implementation(libs.androidx.navigation.fragment)
     implementation(libs.androidx.navigation.ui)
 
-     
+    // MVVM: ViewModel, LiveData y corrutinas
     implementation(libs.androidx.lifecycle.viewmodel)
     implementation(libs.androidx.lifecycle.livedata)
     implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.kotlinx.coroutines.android)
 
-     
+    // Red: Retrofit, OkHttp y Gson
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson)
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
     implementation(libs.gson)
 
-     
+    // Fotos, mapa, QR, shimmer y ubicación
     implementation(libs.coil)
     implementation(libs.osmdroid)
     implementation(libs.zxing.android.embedded)

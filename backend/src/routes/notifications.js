@@ -3,10 +3,10 @@ const { query } = require('../db');
 const { wrap } = require('../errors');
 const { requireAuth } = require('../auth');
 const { relativeLabel } = require('../mappers');
-
+// Notificaciones: listar y marcar como leídas
 const router = express.Router();
 router.use(requireAuth);
-
+// GET /api/v1/notifications/me: mis notificaciones
 router.get('/me', wrap(async (req, res) => {
   const { rows } = await query(
     'SELECT * FROM notificaciones WHERE usuario_id = $1 ORDER BY creada_en DESC LIMIT 50', [req.user.id]
@@ -17,17 +17,17 @@ router.get('/me', wrap(async (req, res) => {
     read: n.leida
   })));
 }));
-
+// PATCH /api/v1/notifications/read-all: marcar todas como leídas
 router.patch('/read-all', wrap(async (req, res) => {
   await query('UPDATE notificaciones SET leida = TRUE WHERE usuario_id = $1', [req.user.id]);
   res.json({ message: 'ok' });
 }));
-
+// GET /api/v1/notifications/preferences: canales activos
 router.get('/preferences', wrap(async (req, res) => {
   const { rows } = await query('SELECT * FROM preferencias_notificacion WHERE usuario_id = $1', [req.user.id]);
   res.json(rows[0] || {});
 }));
-
+// PUT /api/v1/notifications/preferences: guardar canales
 router.put('/preferences', wrap(async (req, res) => {
   const b = req.body;
   const v = (k) => (typeof b[k] === 'boolean' ? b[k] : true);
@@ -40,7 +40,7 @@ router.put('/preferences', wrap(async (req, res) => {
   );
   res.json({ message: 'Preferencias guardadas.' });
 }));
-
+// POST /api/v1/notifications/support: mensaje a soporte
 router.post('/support', wrap(async (req, res) => {
   const { rows } = await query('SELECT correo FROM usuarios WHERE id = $1', [req.user.id]);
   await query('INSERT INTO tickets_soporte (usuario_id, correo, asunto, mensaje) VALUES ($1, $2, $3, $4)',

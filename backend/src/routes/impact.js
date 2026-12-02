@@ -3,13 +3,13 @@ const { query, tx } = require('../db');
 const { wrap } = require('../errors');
 const { requireAuth } = require('../auth');
 const { limaParts, num, MESES } = require('../mappers');
-
+// Mi impacto: kg, CO2 y ahorro por periodo
 const router = express.Router();
 router.use(requireAuth);
 
 const CO2_POR_KG = 0.5;
 const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-
+// GET /api/v1/impact/me: mi impacto: kg, CO2 y ahorro
 router.get('/me', wrap(async (req, res) => {
   const period = ['semanal', 'mensual', 'total'].includes(req.query.period) ? req.query.period : 'resumen';
   const since = { semanal: "now() - interval '7 days'", mensual: "now() - interval '28 days'", resumen: "now() - interval '6 months'", total: "'-infinity'::timestamptz" }[period];
