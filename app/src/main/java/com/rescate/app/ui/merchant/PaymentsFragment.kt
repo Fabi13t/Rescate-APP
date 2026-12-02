@@ -1,5 +1,5 @@
 package com.rescate.app.ui.merchant
-
+// Lista de pagos Yape por validar
 import android.os.Bundle
 import android.text.InputType
 import android.view.LayoutInflater
@@ -18,13 +18,13 @@ import com.rescate.app.util.pop
 import com.rescate.app.util.snack
 import kotlinx.coroutines.launch
 
- 
+// diseño: res/layout/fragment_payments.xml
 class PaymentsFragment : Fragment(R.layout.fragment_payments) {
 
     private var _binding: FragmentPaymentsBinding? = null
     private val binding get() = _binding!!
     private lateinit var repo: MerchantRepository
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentPaymentsBinding.bind(view)
@@ -40,12 +40,12 @@ class PaymentsFragment : Fragment(R.layout.fragment_payments) {
         }
         load()
     }
-
+    // Muestra el número de Yape del comercio
     private fun renderYape() {
         val number = SessionManager.get(requireContext()).user?.yapeNumber ?: "987 654 321"
         binding.tvYape.text = "Yape · $number"
     }
-
+    // Carga los pagos por validar
     private fun load() {
         binding.swipe.isRefreshing = true
         viewLifecycleOwner.lifecycleScope.launch {
@@ -58,14 +58,14 @@ class PaymentsFragment : Fragment(R.layout.fragment_payments) {
             b.recycler.scheduleLayoutAnimation()
         }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
     }
 
     companion object {
-         
+        // Diálogo para cambiar el número de Yape
         fun editYape(fragment: Fragment, onSaved: () -> Unit) {
             val ctx = fragment.requireContext()
             val session = SessionManager.get(ctx)

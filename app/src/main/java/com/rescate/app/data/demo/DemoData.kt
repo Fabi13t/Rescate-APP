@@ -1,5 +1,5 @@
 package com.rescate.app.data.demo
-
+// Datos de ejemplo para el modo demo (DEMO_MODE = true en app/build.gradle.kts)
 import com.rescate.app.data.model.AppNotification
 import com.rescate.app.data.model.Category
 import com.rescate.app.data.model.Complaint
@@ -96,11 +96,11 @@ object DemoData {
     )
 
     private var nextComplaint = 3
-    fun nextComplaintCode(): String = "REC-2026-%06d".format(nextComplaint++)
+    fun nextComplaintCode(): String = "REC-2026-%06d".format(nextComplaint++)  // Código del reclamo: REC-2026-000001
 
     private var nextId = 1000L
-    fun nextId(): Long = nextId++
+    fun nextId(): Long = nextId++  // Id correlativo para los datos de ejemplo
 
     private var nextCode = 950
-    fun nextCode(): String = "RSC-DEMO-%04d".format(nextCode++)
+    fun nextCode(): String = "RSC-DEMO-%04d".format(nextCode++)  // Código de reserva: RSC-DEMO-0001
 }

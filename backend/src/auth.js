@@ -2,10 +2,10 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { query } = require('./db');
 const { HttpError, wrap } = require('./errors');
-
+// P5 SESIÓN: crea el JWT (30 días) y protege las rutas
 const SECRET = () => process.env.JWT_SECRET;
 const sha256 = (t) => crypto.createHash('sha256').update(t).digest('hex');
-
+// Crea el JWT y guarda su hash SHA-256 en la tabla sesiones
 async function createSession(user, device) {
   const token = jwt.sign({ sub: String(user.id), rol: user.rol }, SECRET(), { expiresIn: '30d' });
   await query(
@@ -15,7 +15,7 @@ async function createSession(user, device) {
   );
   return token;
 }
-
+// requireAuth: exige "Authorization: Bearer <token>" (si no, 401)
 const requireAuth = wrap(async (req, _res, next) => {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
@@ -36,7 +36,7 @@ const requireAuth = wrap(async (req, _res, next) => {
   req.tokenHash = sha256(token);
   next();
 });
-
+// requireMerchant: solo usuarios con rol COMERCIO (si no, 403)
 const requireMerchant = wrap(async (req, _res, next) => {
   if (req.user.rol !== 'COMERCIO') throw new HttpError(403, 'Solo disponible para comercios.');
   const { rows } = await query(

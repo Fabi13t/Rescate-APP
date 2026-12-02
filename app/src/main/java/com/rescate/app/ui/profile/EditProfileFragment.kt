@@ -1,5 +1,5 @@
 package com.rescate.app.ui.profile
-
+// Editar perfil
 import android.app.Application
 import android.os.Bundle
 import android.view.View
@@ -23,21 +23,21 @@ import com.rescate.app.util.launchState
 import com.rescate.app.util.pop
 import com.rescate.app.util.shake
 import com.rescate.app.util.snack
-
+// ViewModel de editar perfil
 class EditProfileViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = AuthRepository(app)
     val districts: List<String> = PackRepository(app).districts()
     val save = MutableLiveData<UiState<User>?>()
-    fun user() = repo.currentUser()
-    fun save(user: User) = launchState(save) { repo.updateProfile(user) }
+    fun user() = repo.currentUser()  // Datos actuales del usuario
+    fun save(user: User) = launchState(save) { repo.updateProfile(user) }  // Guarda el perfil
 }
-
+// diseño: res/layout/fragment_edit_profile.xml
 class EditProfileFragment : Fragment(R.layout.fragment_edit_profile) {
 
     private var _binding: FragmentEditProfileBinding? = null
     private val binding get() = _binding!!
     private val vm: EditProfileViewModel by viewModels()
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentEditProfileBinding.bind(view)
@@ -95,7 +95,7 @@ class EditProfileFragment : Fragment(R.layout.fragment_edit_profile) {
             }
         }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

@@ -1,5 +1,5 @@
 package com.rescate.app.ui.auth
-
+// Onboarding: 3 páginas de presentación
 import android.animation.ValueAnimator
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -17,12 +17,12 @@ import com.rescate.app.data.local.SessionManager
 import com.rescate.app.databinding.FragmentOnboardingBinding
 import com.rescate.app.databinding.ItemOnboardingPageBinding
 import kotlin.math.abs
-
+// diseño: res/layout/fragment_onboarding.xml
 class OnboardingFragment : Fragment(R.layout.fragment_onboarding) {
 
     private var _binding: FragmentOnboardingBinding? = null
     private val binding get() = _binding!!
-
+    // Datos de cada página (imagen, título, texto)
     private data class Page(val image: Int, val title: String, val body: String)
 
     private val pages = listOf(
@@ -33,7 +33,7 @@ class OnboardingFragment : Fragment(R.layout.fragment_onboarding) {
         Page(R.drawable.onboarding_impacto, "Genera impacto",
             "Mide los kilos rescatados y el CO₂ que evitas. También puedes donar lo que no usarás.")
     )
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentOnboardingBinding.bind(view)
@@ -49,7 +49,7 @@ class OnboardingFragment : Fragment(R.layout.fragment_onboarding) {
         }
         buildDots()
         binding.pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
+            override fun onPageSelected(position: Int) {  // Al cambiar de página actualiza los puntos y el botón
                 updateDots(position)
                 binding.btnNext.text = if (position == pages.lastIndex) "Crear mi cuenta" else "Continuar"
             }
@@ -63,12 +63,12 @@ class OnboardingFragment : Fragment(R.layout.fragment_onboarding) {
         binding.btnSkip.setOnClickListener { finish(R.id.toLogin) }
         binding.btnLogin.setOnClickListener { finish(R.id.toLogin) }
     }
-
+    // Termina el onboarding y va al login o registro
     private fun finish(action: Int) {
         SessionManager.get(requireContext()).onboardingSeen = true
         findNavController().navigate(action)
     }
-
+    // Crea los puntos indicadores
     private fun buildDots() {
         val d = resources.displayMetrics.density
         repeat(pages.size) { i ->
@@ -81,7 +81,7 @@ class OnboardingFragment : Fragment(R.layout.fragment_onboarding) {
         }
     }
 
-     
+    // Estira el punto de la página actual
     private fun updateDots(selected: Int) {
         val d = resources.displayMetrics.density
         for (i in 0 until binding.dots.childCount) {
@@ -95,15 +95,15 @@ class OnboardingFragment : Fragment(R.layout.fragment_onboarding) {
             dot.background = ContextCompat.getDrawable(requireContext(), if (i == selected) R.drawable.bg_dot_active else R.drawable.bg_dot)
         }
     }
-
+    // Adaptador de las páginas (ViewPager2)
     private inner class PageAdapter : RecyclerView.Adapter<PageAdapter.VH>() {
-        inner class VH(val b: ItemOnboardingPageBinding) : RecyclerView.ViewHolder(b.root)
-
+        inner class VH(val b: ItemOnboardingPageBinding) : RecyclerView.ViewHolder(b.root)  // Guarda las vistas de una fila
+        // Crea la tarjeta de cada fila
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
             VH(ItemOnboardingPageBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
+        // Cantidad de filas de la lista
         override fun getItemCount() = pages.size
-
+        // Llena la tarjeta con los datos de la fila
         override fun onBindViewHolder(holder: VH, position: Int) {
             val page = pages[position]
             holder.b.tvCounter.text = "0${position + 1} / 0${pages.size}"
@@ -112,7 +112,7 @@ class OnboardingFragment : Fragment(R.layout.fragment_onboarding) {
             holder.b.tvBody.text = page.body
         }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

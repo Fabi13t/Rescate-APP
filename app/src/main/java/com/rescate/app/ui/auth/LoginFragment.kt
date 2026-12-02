@@ -1,5 +1,5 @@
 package com.rescate.app.ui.auth
-
+// P5 LOGIN (pantalla): valida el formulario y llama a AuthViewModel.login()
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -18,7 +18,7 @@ import com.rescate.app.util.hideKeyboard
 import com.rescate.app.util.shake
 import com.rescate.app.util.snack
 import com.rescate.app.util.staggerIn
-
+// diseño: res/layout/fragment_login.xml
 class LoginFragment : Fragment(R.layout.fragment_login) {
 
     private var _binding: FragmentLoginBinding? = null
@@ -28,7 +28,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
     private var roleOverride: Role? = null
     private val role: Role
         get() = roleOverride ?: if (arguments?.getString("role") == "COMERCIO") Role.COMERCIO else Role.VECINO
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentLoginBinding.bind(view)
@@ -56,7 +56,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
             setupRole()
             binding.content.fadeInUp(0, 12f, 300)
         }
-
+        // Resultado del login: Loading (carga), Success (abre inicio) o Error (alerta)
         vm.login.observe(viewLifecycleOwner) { state ->
             setLoading(state is UiState.Loading)
             when (state) {
@@ -70,7 +70,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
             }
         }
     }
-
+    // Cambia textos e imagen según el rol: vecino o comercio
     private fun setupRole() {
         val merchant = role == Role.COMERCIO
         binding.tvRoleBadge.isVisible = merchant
@@ -82,7 +82,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         binding.tvOr.isVisible = !merchant
         binding.btnGoogle.isVisible = !merchant
     }
-
+    // Botón Iniciar sesión: valida correo y contraseña antes de enviar
     private fun submit() {
         hideKeyboard()
         val email = binding.etEmail.text?.toString()?.trim().orEmpty()
@@ -98,7 +98,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         }
     }
 
-     
+    // Muestra la carga y bloquea los campos mientras responde
     private fun setLoading(loading: Boolean) {
         binding.btnLogin.isClickable = !loading
         binding.btnLogin.text = if (loading) "" else "Iniciar sesión"
@@ -106,7 +106,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         binding.tilEmail.isEnabled = !loading
         binding.tilPassword.isEnabled = !loading
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

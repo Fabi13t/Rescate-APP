@@ -1,5 +1,5 @@
 package com.rescate.app.ui.impact
-
+// Gráfico de barras de Mi impacto (vista personalizada)
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
@@ -41,7 +41,7 @@ class BarChartView @JvmOverloads constructor(
     }
     private val rect = RectF()
     private var animator: ValueAnimator? = null
-
+    // Recibe los datos y anima las barras
     fun setData(values: List<ImpactPeriod>) {
         data = values
         animator?.cancel()
@@ -52,7 +52,7 @@ class BarChartView @JvmOverloads constructor(
             start()
         }
     }
-
+    // Dibuja las barras en el Canvas
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (data.isEmpty()) return
@@ -81,7 +81,7 @@ class BarChartView @JvmOverloads constructor(
             canvas.drawText(item.label, cx, height - 6 * d, labelPaint)
         }
     }
-
+    // Detiene la animación
     override fun onDetachedFromWindow() {
         animator?.cancel()
         super.onDetachedFromWindow()

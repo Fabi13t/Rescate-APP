@@ -1,5 +1,5 @@
 package com.rescate.app.ui.feedback
-
+// Lista de reclamos (vecino) / reclamos recibidos (comercio)
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.isVisible
@@ -16,12 +16,12 @@ import com.rescate.app.util.snack
 import com.rescate.app.util.soles
 import kotlinx.coroutines.launch
 
- 
+// diseño: res/layout/fragment_list_screen.xml
 class ComplaintsFragment : Fragment(R.layout.fragment_list_screen) {
 
     private var _binding: FragmentListScreenBinding? = null
     private val binding get() = _binding!!
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentListScreenBinding.bind(view)
@@ -36,7 +36,7 @@ class ComplaintsFragment : Fragment(R.layout.fragment_list_screen) {
         binding.empty.btnEmptyAction.isVisible = false
         load()
     }
-
+    // Carga los datos y muestra carga / lista / error
     private fun load() {
         binding.progress.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
@@ -50,7 +50,7 @@ class ComplaintsFragment : Fragment(R.layout.fragment_list_screen) {
             b.empty.root.isVisible = list.isEmpty()
         }
     }
-
+    // Detalle del reclamo y su respuesta
     private fun showDetail(c: Complaint) {
         val message = buildString {
             appendLine("Comercio: ${c.storeName}")
@@ -74,7 +74,7 @@ class ComplaintsFragment : Fragment(R.layout.fragment_list_screen) {
             .setPositiveButton("Cerrar", null)
             .show()
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

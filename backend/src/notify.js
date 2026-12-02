@@ -1,5 +1,5 @@
 const { query } = require('./db');
-
+// Crea notificaciones en la tabla notificaciones
 let messaging = null;
 try {
   if (process.env.FIREBASE_SERVICE_ACCOUNT) {
@@ -10,7 +10,7 @@ try {
 } catch (e) {
   console.warn('[push] Firebase no configurado:', e.message);
 }
-
+// Guarda una notificación para el usuario
 async function notify(db, usuarioId, tipo, titulo, mensaje, entidadTipo = null, entidadId = null) {
   const runner = db || { query };
   await runner.query(

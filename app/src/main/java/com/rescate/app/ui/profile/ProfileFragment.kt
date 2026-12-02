@@ -1,5 +1,5 @@
 package com.rescate.app.ui.profile
-
+// Perfil del vecino: menú de opciones y cerrar sesión
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -16,12 +16,12 @@ import com.rescate.app.databinding.FragmentProfileBinding
 import com.rescate.app.ui.auth.AuthActivity
 import com.rescate.app.util.staggerIn
 import java.util.Locale
-
+// diseño: res/layout/fragment_profile.xml
 class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentProfileBinding.bind(view)
@@ -54,7 +54,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
         if (savedInstanceState == null) staggerIn(binding.headerCard, binding.statsRow, binding.menuCard, binding.menuCard2, binding.btnLogout)
     }
-
+    // Actualiza nombre y datos al volver
     override fun onResume() {
         super.onResume()
         val user = SessionManager.get(requireContext()).user ?: return
@@ -67,12 +67,12 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         binding.tvStatKg.text = String.format(Locale.US, "%.1f", kg)
         binding.tvStatDonations.text = DemoData.donations.size.toString()
     }
-
+    // Cierra la sesión y vuelve al inicio
     private fun logout() {
         SessionManager.get(requireContext()).logout()
         startActivity(Intent(requireContext(), AuthActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

@@ -1,5 +1,5 @@
 package com.rescate.app.util
-
+// Imágenes de los packs (drawable-nodpi)
 import android.net.Uri
 import android.view.View
 import android.widget.ImageView
@@ -14,7 +14,7 @@ import com.rescate.app.data.model.Pack
 
 object AppImages {
 
-     
+    // Foto del pack (subida o de ejemplo)
     fun pack(p: Pack): Any {
         p.photoUri?.let { return Uri.parse(it) }
         val t = p.title.lowercase()
@@ -34,7 +34,7 @@ object AppImages {
         }
     }
 
-     
+    // Imagen del comercio por nombre
     fun store(name: String): Int? = when {
         "Don Pedro" in name -> R.drawable.store_don_pedro
         "Frugal" in name -> R.drawable.store_mercado_frugal
@@ -47,7 +47,7 @@ object AppImages {
     
 
 
-
+    // Carga la foto con Coil
     fun ImageView.showPhoto(data: Any, clipTarget: View = this) {
         imageTintList = null
         setPadding(0, 0, 0, 0)

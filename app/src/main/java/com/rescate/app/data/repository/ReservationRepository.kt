@@ -1,5 +1,5 @@
 package com.rescate.app.data.repository
-
+// P6 Reservas: retener stock, reportar Yape, cancelar, mis reservas
 import android.content.Context
 import com.rescate.app.BuildConfig
 import com.rescate.app.data.demo.DemoData
@@ -21,12 +21,12 @@ import java.util.Locale
 
 
 
-
+// Repositorio: decide entre API, SQLite o demo
 class ReservationRepository(context: Context) {
 
     private val api by lazy { ApiClient.get(context) }
 
-     
+    // Retiene el stock: POST /reservations
     suspend fun hold(pack: Pack, quantity: Int): Reservation {
         if (!BuildConfig.DEMO_MODE) return api.reserve(ReserveRequest(pack.id, quantity))
         delay(900)
@@ -40,7 +40,7 @@ class ReservationRepository(context: Context) {
         return reservation
     }
 
-     
+    // Libera la reserva (cancelada o vencida)
     suspend fun release(reservation: Reservation, status: ReservationStatus = ReservationStatus.CANCELADA): Reservation {
         if (!BuildConfig.DEMO_MODE) return api.cancel(reservation.id)
         delay(400)
@@ -52,7 +52,7 @@ class ReservationRepository(context: Context) {
         return live
     }
 
-     
+    // Registra el Yape: POST /reservations/{id}/yape
     suspend fun reportYape(reservation: Reservation, reference: String): Reservation {
         if (!BuildConfig.DEMO_MODE) return api.reportYape(reservation.id, YapeReportRequest(reference))
         delay(1000)
@@ -67,7 +67,7 @@ class ReservationRepository(context: Context) {
     
 
 
-
+    // Espera que el comercio apruebe o rechace
     suspend fun awaitMerchantDecision(reservation: Reservation): Reservation {
         if (!BuildConfig.DEMO_MODE) {
             for (attempt in 0 until 24) {
@@ -89,15 +89,15 @@ class ReservationRepository(context: Context) {
         }
         return live
     }
-
+    // Mis reservas
     suspend fun myReservations(): List<Reservation> {
         if (!BuildConfig.DEMO_MODE) return api.myReservations()
         delay(600)
         return DemoData.reservations.filter { it.status != ReservationStatus.RETENIDA }.toList()
     }
-
+    // Cancela una reserva
     suspend fun cancel(reservation: Reservation): Reservation = release(reservation, ReservationStatus.CANCELADA)
-
+    // Datos de Mi impacto por periodo
     suspend fun impact(period: String): Impact {
         if (!BuildConfig.DEMO_MODE) return api.impact(period)
         delay(500)
@@ -120,6 +120,6 @@ class ReservationRepository(context: Context) {
             series = series
         )
     }
-
+    // Hora actual HH:mm
     private fun now(): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
 }

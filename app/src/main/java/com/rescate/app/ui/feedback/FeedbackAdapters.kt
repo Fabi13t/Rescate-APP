@@ -1,5 +1,5 @@
 package com.rescate.app.ui.feedback
-
+// Adaptadores de las listas de reclamos y calificaciones
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -12,20 +12,20 @@ import com.rescate.app.databinding.ItemComplaintBinding
 import com.rescate.app.databinding.ItemReviewBinding
 import com.rescate.app.util.starsText
 
- 
+// Adaptador de la lista de reclamos
 class ComplaintAdapter(
     private val items: List<Complaint>,
     private val merchantMode: Boolean,
     private val onClick: (Complaint) -> Unit
 ) : RecyclerView.Adapter<ComplaintAdapter.VH>() {
-
+    // Guarda las vistas de una fila
     class VH(val b: ItemComplaintBinding) : RecyclerView.ViewHolder(b.root)
-
+    // Crea la tarjeta de cada fila
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         VH(ItemComplaintBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
+    // Cantidad de filas de la lista
     override fun getItemCount() = items.size
-
+    // Llena la tarjeta con los datos de la fila
     override fun onBindViewHolder(holder: VH, position: Int) {
         val c = items[position]
         val ctx = holder.itemView.context
@@ -51,19 +51,19 @@ class ComplaintAdapter(
     }
 }
 
- 
+// Adaptador de la lista de opiniones
 class ReviewAdapter(
     private val items: List<Rating>,
     private val onClick: ((Rating) -> Unit)? = null
 ) : RecyclerView.Adapter<ReviewAdapter.VH>() {
-
+    // Guarda las vistas de una fila
     class VH(val b: ItemReviewBinding) : RecyclerView.ViewHolder(b.root)
-
+    // Crea la tarjeta de cada fila
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         VH(ItemReviewBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
+    // Cantidad de filas de la lista
     override fun getItemCount() = items.size
-
+    // Llena la tarjeta con los datos de la fila
     override fun onBindViewHolder(holder: VH, position: Int) {
         val r = items[position]
         with(holder.b) {

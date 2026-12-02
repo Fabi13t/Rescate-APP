@@ -1,5 +1,5 @@
 package com.rescate.app.data.remote
-
+// P4 CONEXIÓN app -> API: Retrofit + OkHttp, agrega el token JWT a cada petición
 import android.content.Context
 import com.rescate.app.BuildConfig
 import com.rescate.app.data.local.SessionManager
@@ -16,15 +16,15 @@ object ApiClient {
 
     @Volatile
     private var service: ApiService? = null
-
+    // Devuelve el cliente Retrofit (se crea una sola vez)
     fun get(context: Context): ApiService = service ?: synchronized(this) {
         service ?: build(context.applicationContext).also { service = it }
     }
-
+    // Arma OkHttp + interceptor JWT + Retrofit
     private fun build(context: Context): ApiService {
         val session = SessionManager.get(context)
 
-         
+        // Agrega "Authorization: Bearer <token>" a cada petición
         val authInterceptor = Interceptor { chain ->
             val request = chain.request().newBuilder().apply {
                 session.token?.let { header("Authorization", "Bearer $it") }
@@ -45,7 +45,7 @@ object ApiClient {
             .build()
 
         return Retrofit.Builder()
-            .baseUrl(BuildConfig.API_BASE_URL)
+            .baseUrl(BuildConfig.API_BASE_URL)  // URL de la API, definida en app/build.gradle.kts
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
@@ -53,7 +53,7 @@ object ApiClient {
     }
 }
 
- 
+// Convierte errores HTTP (401, 409, 410, 422) en mensajes para el usuario
 fun Throwable.toUserMessage(): String = when (this) {
     is HttpException -> serverMessage() ?: when (code()) {
         401 -> "Tu sesión expiró. Vuelve a iniciar sesión."
@@ -68,10 +68,10 @@ fun Throwable.toUserMessage(): String = when (this) {
     else -> message ?: "Ocurrió un error inesperado."
 }
 
- 
+// Error propio de la app con mensaje para mostrar
 class AppException(message: String) : Exception(message)
 
- 
+// Lee el mensaje que envía la API en el JSON de error
 private fun HttpException.serverMessage(): String? {
     val body = runCatching { response()?.errorBody()?.string() }.getOrNull() ?: return null
     val message = runCatching {

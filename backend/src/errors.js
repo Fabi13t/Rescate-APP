@@ -4,9 +4,9 @@ class HttpError extends Error {
     this.status = status;
   }
 }
-
+// Manejo de errores: HttpError(código, mensaje) y wrap()
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
-
+// Responde el error con su código HTTP y mensaje
 function errorHandler(err, req, res, _next) {
   if (err.code === '23505') return res.status(409).json({ message: 'Ese dato ya está registrado.' });
 

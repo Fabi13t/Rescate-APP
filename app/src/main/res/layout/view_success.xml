@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-
+<!-- Pantalla de éxito con check animado · se usa en fragment_complaint_form.xml, fragment_donate.xml, fragment_new_pack.xml, fragment_recover.xml -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

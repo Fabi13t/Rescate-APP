@@ -1,5 +1,5 @@
 package com.rescate.app.util
-
+// Los 5 canales de notificación
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -34,7 +34,7 @@ object NotificationHelper {
         Triple(CH_OFFERS, "Ofertas y novedades", "Promociones de comercios de tu zona"),
         Triple(CH_IMPACT, "Resumen de impacto", "Tu impacto semanal: kilos y CO₂ evitado")
     )
-
+    // Crea los 5 canales al abrir la app
     fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -44,7 +44,7 @@ object NotificationHelper {
             nm.createNotificationChannel(NotificationChannel(id, name, importance).apply { description = desc })
         }
     }
-
+    // Muestra una notificación local
     fun show(context: Context, channelId: String, title: String, body: String) {
         if (!SessionManager.get(context).isChannelEnabled(channelId)) return
         if (Build.VERSION.SDK_INT >= 33 &&

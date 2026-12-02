@@ -1,5 +1,5 @@
 package com.rescate.app.data.repository
-
+// Packs: feed con filtros, detalle, favoritos y caché sin conexión
 import android.content.Context
 import android.location.Location
 import com.google.gson.Gson
@@ -18,13 +18,13 @@ import kotlinx.coroutines.withContext
 
 
 
-
+// Repositorio: decide entre API, SQLite o demo
 class PackRepository(context: Context) {
 
     private val db = RescateDbHelper.get(context)
     private val api by lazy { ApiClient.get(context) }
     private val gson = Gson()
-
+    // Feed: API o caché o demo, con filtros
     suspend fun packs(filters: SearchFilters, myLat: Double?, myLon: Double?): List<Pack> =
         withContext(Dispatchers.IO) {
             val all: List<Pack> = if (BuildConfig.DEMO_MODE) {
@@ -54,38 +54,38 @@ class PackRepository(context: Context) {
                     (!filters.onlyWithStock || p.stock > 0)
             }.sortedBy { it.distanceMeters }
         }
-
+    // Detalle de un pack
     suspend fun pack(id: Long): Pack = withContext(Dispatchers.IO) {
         if (BuildConfig.DEMO_MODE) {
             delay(300)
             DemoData.packs.firstOrNull { it.id == id } ?: throw AppException("Este pack ya no está disponible.")
         } else api.pack(id)
     }
-
+    // Comercios para el mapa
     fun stores(): List<Store> = DemoData.stores
-
+    // Packs disponibles de un comercio
     fun packsOfStore(storeId: Long): List<Pack> = DemoData.packs.filter { it.store.id == storeId && it.stock > 0 }
-
+    // Packs favoritos
     suspend fun favorites(): List<Pack> = withContext(Dispatchers.IO) {
         val ids = db.favoriteIds()
         delay(300)
         DemoData.packs.filter { it.id in ids }
     }
-
+    // ¿Es favorito?
     fun isFavorite(id: Long) = db.isFavorite(id)
-
+    // Marca o desmarca favorito (SQLite)
     fun toggleFavorite(id: Long): Boolean {
         val newValue = !db.isFavorite(id)
         db.setFavorite(id, newValue)
         return newValue
     }
-
+    // Distritos para el registro
     fun districts(): List<String> = db.districts()
 
     companion object {
         const val DEFAULT_LAT = -11.9905
         const val DEFAULT_LON = -77.0680
-
+        // Distancia en metros entre el usuario y el comercio
         fun distance(lat: Double, lon: Double, store: Store): Int {
             val out = FloatArray(1)
             Location.distanceBetween(lat, lon, store.lat, store.lon, out)

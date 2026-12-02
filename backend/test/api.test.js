@@ -2,7 +2,7 @@ require('dotenv').config();
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const app = require('../src/index');
-
+// Pruebas de la API (node:test). Ejecutar: npm test
 let server;
 let base;
 
@@ -14,7 +14,7 @@ before(() => new Promise((resolve) => {
 }));
 
 after(() => new Promise((resolve) => server.close(resolve)));
-
+// Hace una petición HTTP a la API de prueba
 async function call(method, path, body, token) {
   const res = await fetch(base + path, {
     method,
@@ -24,7 +24,8 @@ async function call(method, path, body, token) {
   return { status: res.status, body: await res.json() };
 }
 
-const login = async (email) => (await call('POST', '/auth/login', { email, password: '123456' })).body.token;
+const TEST_PASSWORD = process.env.TEST_PASSWORD;
+const login = async (email) => (await call('POST', '/auth/login', { email, password: TEST_PASSWORD })).body.token;  // Inicia sesión y devuelve el token
 
 test('la base de datos tiene las 23 tablas', async () => {
   const r = await call('GET', '/health');

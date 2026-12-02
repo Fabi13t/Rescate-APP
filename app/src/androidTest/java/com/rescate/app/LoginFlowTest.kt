@@ -1,5 +1,5 @@
 package com.rescate.app
-
+// Prueba de interfaz (Espresso): flujo de login. Desactivar animaciones del emulador
 import android.content.Context
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -19,17 +19,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class LoginFlowTest {
+class LoginFlowTest {  // Clase de pruebas
 
     @Before
-    fun limpiarSesion() {
+    fun limpiarSesion() {  // Antes de cada prueba borra la sesión
         val context = ApplicationProvider.getApplicationContext<Context>()
         SessionManager.get(context).logout()
         SessionManager.get(context).onboardingSeen = true
     }
 
     @Test
-    fun loginSinCorreoMuestraError() {
+    fun loginSinCorreoMuestraError() {  // Prueba: Login sin correo muestra error
         ActivityScenario.launch(AuthActivity::class.java).use {
             onView(withId(R.id.btnHaveAccount)).perform(click())
             onView(withId(R.id.btnLogin)).perform(click())
@@ -38,7 +38,7 @@ class LoginFlowTest {
     }
 
     @Test
-    fun loginDemoAbreLaPantallaDeInicio() {
+    fun loginDemoAbreLaPantallaDeInicio() {  // Prueba: Login demo abre la pantalla de inicio
         ActivityScenario.launch(AuthActivity::class.java).use {
             onView(withId(R.id.btnHaveAccount)).perform(click())
             onView(withId(R.id.etEmail)).perform(typeText("vecino@rescate.pe"), closeSoftKeyboard())

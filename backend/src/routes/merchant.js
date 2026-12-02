@@ -7,7 +7,7 @@ const { HttpError, wrap } = require('../errors');
 const { requireAuth, requireMerchant } = require('../auth');
 const { PACK_COLS, PACK_JOINS, RESERVATION_SELECT, toPack, toReservation, toPayment } = require('../mappers');
 const { notify } = require('../notify');
-
+// Rutas del comercio: publicar pack, pedidos, pagos Yape y entrega
 const router = express.Router();
 router.use(requireAuth, requireMerchant);
 
@@ -19,7 +19,7 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => cb(null, /^image\//.test(file.mimetype))
 });
-
+// Publicar pack: valida precio, cantidad y hora límite
 router.post('/packs', upload.single('photo'), wrap(async (req, res) => {
   if (!req.verified) throw new HttpError(403, 'Tu comercio aún está por verificar. Podrás publicar cuando sea aprobado.');
   if (!req.localId) throw new HttpError(422, 'Registra primero la dirección de tu local.');
@@ -67,14 +67,14 @@ router.post('/packs', upload.single('photo'), wrap(async (req, res) => {
   }
   res.status(201).json(toPack(pack));
 }));
-
+// GET /api/v1/merchant/packs: mis packs publicados
 router.get('/packs', wrap(async (req, res) => {
   const { rows } = await query(
     `SELECT ${PACK_COLS} FROM packs p ${PACK_JOINS} WHERE pc.id = $1 ORDER BY p.creado_en DESC`, [req.perfilId]
   );
   res.json(rows.map((r) => toPack(r)));
 }));
-
+// GET /api/v1/merchant/orders: pedidos del comercio
 router.get('/orders', wrap(async (req, res) => {
   const { rows } = await query(
     `${RESERVATION_SELECT} WHERE pc.id = $1 AND r.estado <> 'RETENIDA' ORDER BY r.reservada_en DESC LIMIT 200`, [req.perfilId]
@@ -89,7 +89,7 @@ const PAYMENT_SELECT = `
     JOIN usuarios u ON u.id = r.usuario_id
     JOIN packs p ON p.id = r.pack_id
     JOIN locales_comercio l ON l.id = p.local_id`;
-
+// GET /api/v1/merchant/payments: pagos Yape por revisar
 router.get('/payments', wrap(async (req, res) => {
   const { rows } = await query(
     `${PAYMENT_SELECT} WHERE l.perfil_id = $1 ORDER BY (pg.estado = 'PENDIENTE') DESC, pg.reportado_en DESC LIMIT 200`,
@@ -97,7 +97,7 @@ router.get('/payments', wrap(async (req, res) => {
   );
   res.json(rows.map(toPayment));
 }));
-
+// Aprobar (reserva CONFIRMADA) o rechazar (devuelve el stock) el pago Yape
 async function reviewPayment(req, approve) {
   return tx(async (db) => {
     const { rows } = await db.query(`${PAYMENT_SELECT} WHERE pg.id = $1 AND l.perfil_id = $2 FOR UPDATE OF pg`, [req.params.id, req.perfilId]);
@@ -119,10 +119,10 @@ async function reviewPayment(req, approve) {
     return toPayment(updated.rows[0]);
   });
 }
-
+// PATCH /api/v1/merchant/payments/:id/approve: aprobar pago
 router.patch('/payments/:id/approve', wrap(async (req, res) => res.json(await reviewPayment(req, true))));
-router.patch('/payments/:id/reject', wrap(async (req, res) => res.json(await reviewPayment(req, false))));
-
+router.patch('/payments/:id/reject', wrap(async (req, res) => res.json(await reviewPayment(req, false))));  // PATCH /api/v1/merchant/payments/:id/reject: rechazar pago
+// Entregar pedido: QR o código RSC-000123 -> RECOGIDA
 router.patch('/reservations/:code/pickup', wrap(async (req, res) => {
   const id = await tx(async (db) => {
     const { rows } = await db.query(
@@ -141,7 +141,7 @@ router.patch('/reservations/:code/pickup', wrap(async (req, res) => {
   const { rows } = await query(`${RESERVATION_SELECT} WHERE r.id = $1`, [id]);
   res.json(toReservation(rows[0]));
 }));
-
+// PUT /api/v1/merchant/yape: cambiar número de Yape
 router.put('/yape', wrap(async (req, res) => {
   const phone = String(req.body.phone || '').replace(/\D/g, '');
   if (phone.length !== 9) throw new HttpError(422, 'Ingresa un celular válido de 9 dígitos.');

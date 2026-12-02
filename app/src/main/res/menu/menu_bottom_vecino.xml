@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Botones de la barra inferior del vecino -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/homeFragment" android:icon="@drawable/ic_home" android:title="Inicio" />
     <item android:id="@+id/mapFragment" android:icon="@drawable/ic_map" android:title="Mapa" />

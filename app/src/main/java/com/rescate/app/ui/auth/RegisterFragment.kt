@@ -1,5 +1,5 @@
 package com.rescate.app.ui.auth
-
+// Registro en 4 pasos (vecino o comercio)
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -20,7 +20,7 @@ import com.rescate.app.util.shake
 import com.rescate.app.util.snack
 import com.google.android.material.textfield.TextInputLayout
 
- 
+// diseño: res/layout/fragment_register.xml
 class RegisterFragment : Fragment(R.layout.fragment_register) {
 
     private var _binding: FragmentRegisterBinding? = null
@@ -30,14 +30,14 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
     private var role: Role? = null
     private val step get() = binding.flipper.displayedChild
     private val totalSteps = 4
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentRegisterBinding.bind(view)
 
         binding.toolbar.setNavigationOnClickListener { back() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = back()
+            override fun handleOnBackPressed() = back()  // Botón atrás del celular
         })
 
          
@@ -79,7 +79,7 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         }
         updateStepUi()
     }
-
+    // Elige vecino o comercio
     private fun selectRole(r: Role) {
         role = r
         binding.cardVecino.isChecked = r == Role.VECINO
@@ -90,7 +90,7 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         binding.tvMerchantNote.isVisible = r == Role.COMERCIO
         refreshButton()
     }
-
+    // Botón Siguiente: valida el paso y avanza
     private fun next() {
         hideKeyboard()
         if (!validate()) return
@@ -104,7 +104,7 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
             updateStepUi()
         }
     }
-
+    // Vuelve al paso anterior
     private fun back() {
         if (step == 0) { findNavController().navigateUp(); return }
         binding.flipper.setInAnimation(requireContext(), R.anim.slide_in_left)
@@ -112,21 +112,21 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         binding.flipper.showPrevious()
         updateStepUi()
     }
-
+    // Muestra el paso actual (1 a 4)
     private fun updateStepUi() {
         binding.tvStep.text = "Paso ${step + 1} de $totalSteps"
         binding.stepProgress.setProgressCompat((step + 1) * 100 / totalSteps, true)
         binding.btnNext.text = buttonLabel()
         refreshButton()
     }
-
+    // Texto del botón según el paso
     private fun buttonLabel() = when {
         step == 0 && role == Role.COMERCIO -> "Continuar como comercio"
         step == 0 -> "Continuar como vecino"
         step == totalSteps - 1 -> "Crear mi cuenta"
         else -> "Continuar"
     }
-
+    // Activa el botón si el paso está completo
     private fun refreshButton() {
         binding.btnNext.isEnabled = when (step) {
             0 -> role != null
@@ -135,9 +135,9 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         }
         binding.btnNext.text = buttonLabel()
     }
-
+    // Lee el texto de un campo
     private fun text(til: TextInputLayout) = til.editText?.text?.toString()?.trim().orEmpty()
-
+    // Valida los campos del paso actual
     private fun validate(): Boolean {
         val errors = mutableListOf<Pair<TextInputLayout, String?>>()
         when (step) {
@@ -164,7 +164,7 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         firstError?.shake()
         return firstError == null
     }
-
+    // Resumen de los datos antes de crear la cuenta
     private fun summary(): String = buildString {
         appendLine("Tipo de cuenta: ${if (role == Role.COMERCIO) "Comercio" else "Vecino"}")
         appendLine("Nombre: ${text(binding.tilNames)} ${text(binding.tilLastNames)}")
@@ -178,7 +178,7 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         }
         append("Distrito: ${binding.acDistrict.text}")
     }
-
+    // Crea la cuenta
     private fun submit() {
         val r = role ?: return
         vm.register(
@@ -196,7 +196,7 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
             )
         )
     }
-
+    // Cuenta creada: muestra éxito y abre el inicio
     private fun onRegistered(r: Role) {
         val title = if (r == Role.COMERCIO) "Registro recibido" else "¡Cuenta creada!"
         val body = if (r == Role.COMERCIO)
@@ -210,7 +210,7 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
             .setPositiveButton("Empezar") { _, _ -> (requireActivity() as AuthActivity).openHome(r) }
             .show()
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

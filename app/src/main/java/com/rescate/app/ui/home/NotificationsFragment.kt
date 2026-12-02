@@ -1,5 +1,5 @@
 package com.rescate.app.ui.home
-
+// Notificaciones del usuario
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -16,12 +16,12 @@ import com.rescate.app.data.model.NotificationType
 import com.rescate.app.databinding.FragmentListScreenBinding
 import com.rescate.app.databinding.ItemNotificationBinding
 
- 
+// diseño: res/layout/fragment_list_screen.xml
 class NotificationsFragment : Fragment(R.layout.fragment_list_screen) {
 
     private var _binding: FragmentListScreenBinding? = null
     private val binding get() = _binding!!
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentListScreenBinding.bind(view)
@@ -41,15 +41,15 @@ class NotificationsFragment : Fragment(R.layout.fragment_list_screen) {
         binding.empty.tvEmptyBody.text = "Te avisaremos cuando haya packs cerca de ti."
         binding.empty.btnEmptyAction.isVisible = false
     }
-
+    // Adaptador de la lista de notificaciones
     private class Adapter(val items: List<AppNotification>) : RecyclerView.Adapter<Adapter.VH>() {
-        class VH(val b: ItemNotificationBinding) : RecyclerView.ViewHolder(b.root)
-
+        class VH(val b: ItemNotificationBinding) : RecyclerView.ViewHolder(b.root)  // Guarda las vistas de una fila
+        // Crea la tarjeta de cada fila
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
             VH(ItemNotificationBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
+        // Cantidad de filas de la lista
         override fun getItemCount() = items.size
-
+        // Llena la tarjeta con los datos de la fila
         override fun onBindViewHolder(holder: VH, position: Int) {
             val n = items[position]
             val ctx = holder.itemView.context
@@ -73,7 +73,7 @@ class NotificationsFragment : Fragment(R.layout.fragment_list_screen) {
             }
         }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

@@ -1,5 +1,5 @@
 package com.rescate.app.ui.detail
-
+// Detalle del pack: precio, stock, hora de recojo y botón Reservar
 import android.os.Bundle
 import android.view.View
 import androidx.core.content.ContextCompat
@@ -31,14 +31,14 @@ import com.rescate.app.util.snack
 import com.rescate.app.util.soles
 import com.rescate.app.util.staggerIn
 import kotlinx.coroutines.launch
-
+// diseño: res/layout/fragment_pack_detail.xml
 class PackDetailFragment : Fragment(R.layout.fragment_pack_detail) {
 
     private var _binding: FragmentPackDetailBinding? = null
     private val binding get() = _binding!!
     private val flow: ReservationFlowViewModel by activityViewModels()
     private lateinit var repo: PackRepository
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentPackDetailBinding.bind(view)
@@ -56,7 +56,7 @@ class PackDetailFragment : Fragment(R.layout.fragment_pack_detail) {
             }
         }
     }
-
+    // Pinta precio, stock, hora de recojo y comercio
     private fun render(p: Pack) {
         val b = _binding ?: return
         b.content.alpha = 1f
@@ -108,7 +108,7 @@ class PackDetailFragment : Fragment(R.layout.fragment_pack_detail) {
         b.ivHeroIcon.pop()
     }
 
-     
+    // Carga las opiniones del comercio
     private fun loadRatings(p: Pack) {
         viewLifecycleOwner.lifecycleScope.launch {
             val list = runCatching { FeedbackRepository(requireContext()).storeRatings(p.store.id, p.store.name) }
@@ -119,7 +119,7 @@ class PackDetailFragment : Fragment(R.layout.fragment_pack_detail) {
             b.tvRating.setOnClickListener { showReviews(p, list) }
         }
     }
-
+    // Muestra las opiniones en una hoja
     private fun showReviews(p: Pack, list: List<Rating>) {
         val dialog = BottomSheetDialog(requireContext())
         val sheet = SheetStorePacksBinding.inflate(layoutInflater)
@@ -130,14 +130,14 @@ class PackDetailFragment : Fragment(R.layout.fragment_pack_detail) {
         dialog.setContentView(sheet.root)
         dialog.show()
     }
-
+    // Pinta el corazón de favorito
     private fun bindFavorite(fav: Boolean) {
         val b = _binding ?: return
         b.btnFavorite.setIconResource(if (fav) R.drawable.ic_favorite else R.drawable.ic_favorite_border)
         b.btnFavorite.text = if (fav) "Guardado" else "Guardar"
         b.btnFavorite.iconTint = ContextCompat.getColorStateList(requireContext(), R.color.red)
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

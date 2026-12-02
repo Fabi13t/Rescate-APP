@@ -1,5 +1,5 @@
 package com.rescate.app.ui.reserve
-
+// P6 Elegir cantidad y confirmar la reserva
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.isVisible
@@ -16,13 +16,13 @@ import com.rescate.app.util.pop
 import com.rescate.app.util.soles
 import com.rescate.app.util.staggerIn
 
- 
+// diseño: res/layout/fragment_reserve.xml
 class ReserveFragment : Fragment(R.layout.fragment_reserve) {
 
     private var _binding: FragmentReserveBinding? = null
     private val binding get() = _binding!!
     private val flow: ReservationFlowViewModel by activityViewModels()
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentReserveBinding.bind(view)
@@ -91,7 +91,7 @@ class ReserveFragment : Fragment(R.layout.fragment_reserve) {
 
         if (savedInstanceState == null) staggerIn(binding.storeCard, binding.rowPickup.root, binding.rowAddress.root, binding.rowMethod.root, binding.totalCard)
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

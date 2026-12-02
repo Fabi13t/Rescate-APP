@@ -1,3 +1,4 @@
+# Versiones de todas las librerías (se usan en app/build.gradle.kts) · P8 stack
 [versions]
 agp = "8.7.3"
 kotlin = "2.0.21"

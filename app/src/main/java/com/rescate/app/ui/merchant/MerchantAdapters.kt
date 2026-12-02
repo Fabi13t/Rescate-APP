@@ -1,5 +1,5 @@
 package com.rescate.app.ui.merchant
-
+// Adaptadores de pedidos y pagos del comercio
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -15,15 +15,15 @@ import com.rescate.app.databinding.ItemMerchantPackBinding
 import com.rescate.app.databinding.ItemPaymentBinding
 import com.rescate.app.util.AppImages
 import com.rescate.app.util.soles
-
+// Adaptador de packs del comercio
 class MerchantPackAdapter(private val items: List<Pack>) : RecyclerView.Adapter<MerchantPackAdapter.VH>() {
-    class VH(val b: ItemMerchantPackBinding) : RecyclerView.ViewHolder(b.root)
-
+    class VH(val b: ItemMerchantPackBinding) : RecyclerView.ViewHolder(b.root)  // Guarda las vistas de una fila
+    // Crea la tarjeta de cada fila
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         VH(ItemMerchantPackBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
+    // Cantidad de filas de la lista
     override fun getItemCount() = items.size
-
+    // Llena la tarjeta con los datos de la fila
     override fun onBindViewHolder(holder: VH, position: Int) {
         val p = items[position]
         val ctx = holder.itemView.context
@@ -41,18 +41,18 @@ class MerchantPackAdapter(private val items: List<Pack>) : RecyclerView.Adapter<
         holder.b.ivPhoto.load(AppImages.pack(p)) { crossfade(250) }
     }
 }
-
+// Adaptador de pagos Yape
 class PaymentAdapter(
     private val items: List<Payment>,
     private val onClick: (Payment) -> Unit
 ) : RecyclerView.Adapter<PaymentAdapter.VH>() {
-    class VH(val b: ItemPaymentBinding) : RecyclerView.ViewHolder(b.root)
-
+    class VH(val b: ItemPaymentBinding) : RecyclerView.ViewHolder(b.root)  // Guarda las vistas de una fila
+    // Crea la tarjeta de cada fila
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         VH(ItemPaymentBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
+    // Cantidad de filas de la lista
     override fun getItemCount() = items.size
-
+    // Llena la tarjeta con los datos de la fila
     override fun onBindViewHolder(holder: VH, position: Int) {
         val p = items[position]
         val ctx = holder.itemView.context

@@ -1,5 +1,5 @@
 package com.rescate.app.ui.reserve
-
+// P6 Pantalla del temporizador 03:00 (pack retenido)
 import android.animation.ArgbEvaluator
 import android.os.Bundle
 import android.view.View
@@ -15,14 +15,14 @@ import com.rescate.app.util.pop
 import com.rescate.app.util.pulse
 import com.rescate.app.util.shake
 
- 
+// diseño: res/layout/fragment_hold.xml
 class HoldFragment : Fragment(R.layout.fragment_hold) {
 
     private var _binding: FragmentHoldBinding? = null
     private val binding get() = _binding!!
     private val flow: ReservationFlowViewModel by activityViewModels()
     private val evaluator = ArgbEvaluator()
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentHoldBinding.bind(view)
@@ -30,7 +30,7 @@ class HoldFragment : Fragment(R.layout.fragment_hold) {
 
         binding.toolbar.setNavigationOnClickListener { confirmCancel() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = confirmCancel()
+            override fun handleOnBackPressed() = confirmCancel()  // Botón atrás del celular
         })
 
         val left = reservation.pack.stock
@@ -80,7 +80,7 @@ class HoldFragment : Fragment(R.layout.fragment_hold) {
             else confirmCancel()
         }
     }
-
+    // Confirmar antes de soltar el pack
     private fun confirmCancel() {
         if (flow.expired.value == true) { findNavController().popBackStack(R.id.homeFragment, false); return }
         MaterialAlertDialogBuilder(requireContext())
@@ -92,7 +92,7 @@ class HoldFragment : Fragment(R.layout.fragment_hold) {
             }
             .show()
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

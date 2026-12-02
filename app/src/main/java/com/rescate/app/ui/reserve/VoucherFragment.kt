@@ -1,5 +1,5 @@
 package com.rescate.app.ui.reserve
-
+// P6 Comprobante con código QR
 import android.graphics.drawable.Animatable
 import android.os.Bundle
 import android.view.View
@@ -22,12 +22,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
- 
+// diseño: res/layout/fragment_voucher.xml
 class VoucherFragment : Fragment(R.layout.fragment_voucher) {
 
     private var _binding: FragmentVoucherBinding? = null
     private val binding get() = _binding!!
-
+    // Al crear la vista: conecta botones, listas y observadores
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentVoucherBinding.bind(view)
@@ -87,7 +87,7 @@ class VoucherFragment : Fragment(R.layout.fragment_voucher) {
             requireContext().openDirections(r.pack.store.lat, r.pack.store.lon, r.pack.store.name)
         }
     }
-
+    // Al salir: libera el binding para no gastar memoria
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

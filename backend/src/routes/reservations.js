@@ -5,18 +5,18 @@ const { requireAuth } = require('../auth');
 const { RESERVATION_SELECT, toReservation } = require('../mappers');
 const { releaseExpiredHolds } = require('../jobs');
 const { notify } = require('../notify');
-
+// P6 RESERVAS: retener 3 min, pagar con Yape y cancelar
 const router = express.Router();
 router.use(requireAuth);
-
+// minutos que el pack queda retenido
 const HOLD_MINUTES = 3;
-
+// Busca la reserva con su pack y comercio
 async function loadReservation(id, db) {
   const runner = db || { query };
   const { rows } = await runner.query(`${RESERVATION_SELECT} WHERE r.id = $1`, [id]);
   return rows[0] ? toReservation(rows[0]) : null;
 }
-
+// POST /reservations: bloquea el pack (FOR UPDATE) y descuenta el stock
 router.post('/', wrap(async (req, res) => {
   const packId = Number(req.body.packId);
   const qty = Number(req.body.quantity) || 1;
@@ -30,7 +30,7 @@ router.post('/', wrap(async (req, res) => {
     );
     const pack = rows[0];
     if (!pack || pack.estado !== 'EN_PROCESO') throw new HttpError(410, 'Este pack ya no está disponible.');
-    if (pack.stock_disponible <= 0) throw new HttpError(409, 'Alguien se adelantó: este pack se agotó.');
+    if (pack.stock_disponible <= 0) throw new HttpError(409, 'Alguien se adelantó: este pack se agotó.');  // 409: otro vecino se llevó el último pack
     if (pack.stock_disponible < qty) throw new HttpError(409, `Solo quedan ${pack.stock_disponible} packs disponibles.`);
 
     await db.query('UPDATE packs SET stock_disponible = stock_disponible - $1 WHERE id = $2', [qty, packId]);
@@ -46,7 +46,7 @@ router.post('/', wrap(async (req, res) => {
   });
   res.status(201).json(await loadReservation(id));
 }));
-
+// POST /reservations/:id/yape: guarda el pago y pasa a PAGO_EN_REVISION
 router.post('/:id/yape', wrap(async (req, res) => {
   const reference = String(req.body.reference || '').trim();
   if (reference.length < 4) throw new HttpError(422, 'Ingresa el número de operación de Yape.');
@@ -74,7 +74,7 @@ router.post('/:id/yape', wrap(async (req, res) => {
   });
   res.json(await loadReservation(req.params.id));
 }));
-
+// PATCH /reservations/:id/cancel: cancela y devuelve el stock
 router.patch('/:id/cancel', wrap(async (req, res) => {
   await tx(async (db) => {
     const { rows } = await db.query(
@@ -95,7 +95,7 @@ router.patch('/:id/cancel', wrap(async (req, res) => {
   });
   res.json(await loadReservation(req.params.id));
 }));
-
+// Mis reservas
 router.get('/me', wrap(async (req, res) => {
   const { rows } = await query(
     `${RESERVATION_SELECT} WHERE r.usuario_id = $1 AND r.estado <> 'RETENIDA' ORDER BY r.reservada_en DESC`,
@@ -103,7 +103,7 @@ router.get('/me', wrap(async (req, res) => {
   );
   res.json(rows.map(toReservation));
 }));
-
+// GET /api/v1/reservations/:id: detalle de una reserva
 router.get('/:id', wrap(async (req, res) => {
   const r = await loadReservation(req.params.id);
   if (!r) throw new HttpError(404, 'Reserva no encontrada.');
